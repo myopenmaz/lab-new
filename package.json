@@ -21,9 +21,9 @@
     "next": "^16.3.6",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.3.289",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-server-dom-webpack": "19.2.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1",
     "vinext": "^1.0.0-beta.12"
   },
   "devDependencies": {
@@ -35,7 +35,7 @@
     "@types/react-dom": "19.0.4",
     "@vinext/cloudflare": "^1.0.0-beta.10",
     "@vitejs/plugin-react": "^6.1.1",
-    "@vitejs/plugin-rsc": "^0.5.35",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "wrangler": "^4.139.0"
   },
   "type": "module"
