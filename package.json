@@ -29,7 +29,14 @@
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.60.0",
     "typescript": "5.8.2",
-    "vite": "^8.3.1"
+    "vite": "^8.3.1",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "@types/react-dom": "19.0.4",
+    "@vinext/cloudflare": "^1.0.0-beta.10",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-rsc": "^0.5.35",
+    "wrangler": "^4.139.0"
   },
   "type": "module"
 }
