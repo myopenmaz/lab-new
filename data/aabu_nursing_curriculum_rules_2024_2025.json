@@ -1,0 +1,1161 @@
+{
+  "document": {
+    "title": "الخطة الدراسية لدرجة البكالوريوس في التمريض - كلية الأميرة سلمى بنت عبدالله للتمريض - جامعة آل البيت",
+    "academic_year": "2024/2025",
+    "source_filename": "Al Albayt University.pdf",
+    "pages": 3,
+    "degree_required_credits": 132,
+    "scope": "nursing_bachelor_degree_plan_only",
+    "verified_source": "user_uploaded_pdf",
+    "not_offerings_or_registration_policy": true
+  },
+  "categories": {
+    "university_required": {
+      "name_ar": "متطلبات الجامعة الإجبارية",
+      "required_credits": 18,
+      "source": "page_1_explicit",
+      "selection": "all_listed_including_zero_credit_with_nationality_exception"
+    },
+    "university_elective_inferred": {
+      "name_ar": "متطلبات الجامعة الاختيارية (عنوان/حصة مستنتجان)",
+      "required_credits": 9,
+      "source": "inferred_from_total_132_and_unlabeled_page_1_language_courses",
+      "selection": "choose_exactly_one_complete_language_track_no_mixing",
+      "requires_confirmation": true,
+      "mixing_allowed": false,
+      "language_tracks": {
+        "german": {
+          "courses": [
+            "5001190",
+            "5001191",
+            "5001192"
+          ],
+          "credits": 9,
+          "display_name_ar": "مسار الألمانية"
+        },
+        "english": {
+          "courses": [
+            "5001193",
+            "5001194",
+            "5001195"
+          ],
+          "credits": 9,
+          "display_name_ar": "مسار الإنجليزية"
+        }
+      },
+      "selection_rule_source": "user_clarification_2026_10_23",
+      "source_notes": "عنوان الفئة وحصة التسع ساعات مستنتجان من PDF؛ منع خلط اللغتين واختيار أحد المسارين صرّح به المستخدم بشكل مستقل عن PDF",
+      "mandatory_english_1_exception": "5001121 مادة إجبارية جامعية، ولا تُحسب ضمن 9 الساعات الاختيارية ولا تعتبر خلطًا عند اختيار مسار الألمانية",
+      "requires_confirmation_scope": "category_label_and_required_9_credits_only; no_mixing_confirmed_by_user"
+    },
+    "college_required": {
+      "name_ar": "متطلبات الكلية الإجبارية",
+      "required_credits": 19,
+      "source": "pages_1_2_explicit",
+      "selection": "all"
+    },
+    "department_required": {
+      "name_ar": "متطلبات القسم الإجبارية",
+      "required_credits": 83,
+      "source": "pages_2_3_explicit",
+      "selection": "all"
+    },
+    "department_elective": {
+      "name_ar": "متطلبات القسم الاختيارية",
+      "required_credits": 3,
+      "source": "page_3_explicit",
+      "selection": "choose_3_credits"
+    },
+    "remedial_outside_plan": {
+      "name_ar": "المساقات الاستدراكية خارج خطة 132",
+      "required_credits": 0,
+      "source": "page_1_explicit",
+      "selection": "placement_exam_failure_only"
+    }
+  },
+  "terms": {
+    "regular_first": {
+      "min_credits": 12,
+      "max_credits": 18
+    },
+    "regular_second": {
+      "min_credits": 12,
+      "max_credits": 18
+    },
+    "summer": {
+      "optional": true,
+      "min_credits_if_enrolled": 4,
+      "max_credits_if_enrolled": 10
+    },
+    "source": "user_supplied_rules_not_pdf",
+    "remedial_courses_count_toward_term_load": "unverified"
+  },
+  "registrar_notes": {
+    "military_science_non_jordanian_replacement": true,
+    "military_science_substitute_code": "requires_authoritative_offered_course",
+    "placement_exams": [
+      "Arabic",
+      "English",
+      "Computer"
+    ],
+    "failed_placement_remedials_outside_132": true,
+    "university_elective_9_credits_requires_confirmation": true,
+    "language_tracks_mutually_exclusive": true,
+    "language_track_rule_source": "user_clarification_2026_10_23",
+    "mandatory_english_1_not_elective_track": true
+  },
+  "clinical_load": {
+    "source": "user_supplied_expectation_not_pdf",
+    "typical_days_at_least": 4,
+    "hard_minimum_days": null,
+    "rule": "calculate_actual_distinct_attendance_days_from_offered_section_meetings; do_not_enforce_four_without_actual_sections",
+    "clinical_hours_not_equal_credit_hours": true
+  },
+  "courses": [
+    {
+      "code": "5001100",
+      "name_ar": "الثقافة الإسلامية",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001101",
+      "name_ar": "النظم الإسلامية",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001110",
+      "name_ar": "العلوم العسكرية",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": [
+        "non_jordanian_may_replace_with_approved_university_elective"
+      ]
+    },
+    {
+      "code": "5001111",
+      "name_ar": "التربية الوطنية",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001120",
+      "name_ar": "اللغة العربية (1)",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001121",
+      "name_ar": "اللغة الإنجليزية (1)",
+      "credits": 3,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001128",
+      "name_ar": "خدمة المجتمع",
+      "credits": 0,
+      "category": "university_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": [
+        "zero_credit_required_completion"
+      ]
+    },
+    {
+      "code": "1301099",
+      "name_ar": "اللغة العربية (استدراكي)",
+      "credits": 3,
+      "category": "remedial_outside_plan",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": [
+        "if_failed_arabic_placement",
+        "does_not_count_toward_132_degree_credits",
+        "term_load_treatment_not_specified"
+      ]
+    },
+    {
+      "code": "1302099",
+      "name_ar": "اللغة الإنجليزية (استدراكي)",
+      "credits": 3,
+      "category": "remedial_outside_plan",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": [
+        "if_failed_english_placement",
+        "does_not_count_toward_132_degree_credits",
+        "term_load_treatment_not_specified"
+      ]
+    },
+    {
+      "code": "0901099",
+      "name_ar": "الحاسوب (استدراكي)",
+      "credits": 3,
+      "category": "remedial_outside_plan",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": [
+        "if_failed_computer_placement",
+        "does_not_count_toward_132_degree_credits",
+        "term_load_treatment_not_specified"
+      ]
+    },
+    {
+      "code": "5001190",
+      "name_ar": "اللغة الألمانية لطلبة التمريض (1)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001191",
+      "name_ar": "اللغة الألمانية لطلبة التمريض (2)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "5001190"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001192",
+      "name_ar": "اللغة الألمانية لطلبة التمريض (3)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "5001191"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001193",
+      "name_ar": "اللغة الإنجليزية لطلبة التمريض (2)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "5001121"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001194",
+      "name_ar": "اللغة الإنجليزية لطلبة التمريض (3)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "5001193"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "5001195",
+      "name_ar": "اللغة الإنجليزية لطلبة التمريض (4)",
+      "credits": 3,
+      "category": "university_elective_inferred",
+      "source_page": 1,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "5001194"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "403101",
+      "name_ar": "كيمياء عامة (1)",
+      "credits": 3,
+      "category": "college_required",
+      "source_page": 1,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "404101",
+      "name_ar": "العلوم الحياتية العامة (1)",
+      "credits": 3,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "404103",
+      "name_ar": "علوم حياتية عامة عملية (1)",
+      "credits": 1,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed_or_concurrent",
+          "course": "404101"
+        }
+      ],
+      "delivery": "lab",
+      "review_flags": []
+    },
+    {
+      "code": "404330",
+      "name_ar": "مبادئ الأحياء الدقيقة",
+      "credits": 3,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "404101"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "404331",
+      "name_ar": "الأحياء الدقيقة العملية (1)",
+      "credits": 1,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed_or_concurrent",
+          "course": "404330"
+        }
+      ],
+      "delivery": "lab",
+      "review_flags": []
+    },
+    {
+      "code": "1001110",
+      "name_ar": "أساسيات التمريض (1)",
+      "credits": 2,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001203",
+      "name_ar": "علم الأدوية",
+      "credits": 3,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001202"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1102105",
+      "name_ar": "علم النفس لطلبة التمريض",
+      "credits": 3,
+      "category": "college_required",
+      "source_page": 2,
+      "requirements": [],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001103",
+      "name_ar": "علم التشريح لطلبة التمريض",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "404101"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001104",
+      "name_ar": "علم التشريح العملي لطلبة التمريض",
+      "credits": 1,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001103"
+        }
+      ],
+      "delivery": "lab",
+      "review_flags": []
+    },
+    {
+      "code": "1001105",
+      "name_ar": "علم الفسيولوجيا لطلبة التمريض",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "404101"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001106",
+      "name_ar": "علم الفسيولوجيا العملي لطلبة التمريض",
+      "credits": 1,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001105"
+        }
+      ],
+      "delivery": "lab",
+      "review_flags": []
+    },
+    {
+      "code": "1001111",
+      "name_ar": "أساسيات التمريض (2)",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "404101"
+        },
+        {
+          "type": "passed",
+          "course": "1001110"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001113"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001113",
+      "name_ar": "أساسيات التمريض السريري",
+      "credits": 2,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001111"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001114",
+      "name_ar": "التقييم الصحي النظري",
+      "credits": 2,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001103"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001115"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001115",
+      "name_ar": "التقييم الصحي السريري",
+      "credits": 2,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001114"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001202",
+      "name_ar": "فسيولوجيا الأمراض",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001105"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001211",
+      "name_ar": "التواصل العلاجي والتثقيف الصحي",
+      "credits": 2,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001111"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001215",
+      "name_ar": "مقدمة في التغذية",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001224"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001224",
+      "name_ar": "تمريض صحة البالغين (1) نظري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001111"
+        },
+        {
+          "type": "passed_or_concurrent",
+          "course": "1001202"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001225"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001225",
+      "name_ar": "تمريض صحة البالغين (1) سريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001113"
+        },
+        {
+          "type": "passed_or_concurrent",
+          "course": "1001115"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001224"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001226",
+      "name_ar": "تمريض صحة البالغين (2) نظري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001224"
+        },
+        {
+          "type": "passed_or_concurrent",
+          "course": "1001203"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001227"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001227",
+      "name_ar": "تمريض صحة البالغين (2) سريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001225"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001326",
+      "name_ar": "تمريض صحة البالغين المتقدم",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001327"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001327",
+      "name_ar": "تمريض صحة البالغين المتقدم السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001227"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001326"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001328",
+      "name_ar": "أساليب البحث العلمي في التمريض",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001331",
+      "name_ar": "تمريض صحة الأم",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001227"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001332"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001332",
+      "name_ar": "تمريض صحة الأم السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001227"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001331"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001335",
+      "name_ar": "تمريض صحة الطفل النظري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001227"
+        },
+        {
+          "type": "passed_or_concurrent",
+          "course": "1001337"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001336"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001336",
+      "name_ar": "تمريض صحة الطفل السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001227"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001335"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001337",
+      "name_ar": "النمو والتطور البشري",
+      "credits": 2,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001442",
+      "name_ar": "تمريض الصحة النفسية النظري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "any_of",
+          "options": [
+            {
+              "type": "passed",
+              "course": "1001331"
+            },
+            {
+              "type": "passed",
+              "course": "1001335"
+            }
+          ]
+        },
+        {
+          "type": "concurrent",
+          "course": "1001443"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001443",
+      "name_ar": "تمريض الصحة النفسية السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001442"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001444",
+      "name_ar": "تمريض صحة المجتمع النظري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001336"
+        },
+        {
+          "type": "passed",
+          "course": "1001332"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001445"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001445",
+      "name_ar": "تمريض صحة المجتمع السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "concurrent",
+          "course": "1001444"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001446",
+      "name_ar": "الإدارة في التمريض وأخلاقيات المهنة",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 2,
+      "requirements": [
+        {
+          "type": "any_of",
+          "options": [
+            {
+              "type": "passed",
+              "course": "1001331"
+            },
+            {
+              "type": "passed",
+              "course": "1001335"
+            }
+          ]
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001447",
+      "name_ar": "الإدارة في التمريض السريري",
+      "credits": 3,
+      "category": "department_required",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed_or_concurrent",
+          "course": "1001446"
+        },
+        {
+          "type": "concurrent",
+          "course": "1001448"
+        }
+      ],
+      "delivery": "clinical",
+      "review_flags": []
+    },
+    {
+      "code": "1001448",
+      "name_ar": "مشروع التخرج والتدريب الميداني",
+      "credits": 5,
+      "category": "department_required",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "any_of",
+          "options": [
+            {
+              "type": "passed",
+              "course": "1001445"
+            },
+            {
+              "type": "special_status",
+              "value": "graduate_status_exception"
+            }
+          ]
+        }
+      ],
+      "delivery": "fieldwork",
+      "review_flags": [
+        "clarify_graduate_exception",
+        "paired_with_1001447_requirement_appears_on_1001447_only"
+      ]
+    },
+    {
+      "code": "1001450",
+      "name_ar": "تمريض الإسعاف والطوارئ",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001451",
+      "name_ar": "الجودة والسلامة في التمريض",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001452",
+      "name_ar": "تعزيز الصحة النفسية",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001453",
+      "name_ar": "تمريض حديثي الولادة",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "any_of",
+          "options": [
+            {
+              "type": "passed_or_concurrent",
+              "course": "1001331"
+            },
+            {
+              "type": "passed_or_concurrent",
+              "course": "1001335"
+            }
+          ]
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": [
+        "concurrent_wording_ambiguous_confirmation_needed"
+      ]
+    },
+    {
+      "code": "1001457",
+      "name_ar": "المعلوماتية في التمريض",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001458",
+      "name_ar": "مقدمة في تمريض الأورام",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    },
+    {
+      "code": "1001459",
+      "name_ar": "تمريض كبار السن",
+      "credits": 3,
+      "category": "department_elective",
+      "source_page": 3,
+      "requirements": [
+        {
+          "type": "passed",
+          "course": "1001226"
+        }
+      ],
+      "delivery": "unspecified",
+      "review_flags": []
+    }
+  ],
+  "coverage": {
+    "course_entries": 61,
+    "counted_degree_course_options": 58,
+    "remedials": 3,
+    "categories_totals": {
+      "university_required": 18,
+      "university_elective_inferred": 18,
+      "college_required": 19,
+      "department_required": 83,
+      "department_elective": 21,
+      "remedial_outside_plan": 9
+    }
+  },
+  "rule_semantics": {
+    "passed": "course was successfully completed before requested term (or formally accepted equivalent)",
+    "passed_or_concurrent": "already passed or enrolled in same target term",
+    "concurrent": "must be registered in same target term; waiver/previous-course exception not documented",
+    "any_of": "at least one alternative requirement holds",
+    "special_status": "exception requires official registrar confirmation, never inferred automatically"
+  },
+  "unknowns": [
+    "section offerings and times",
+    "student transcripts and status",
+    "clinical placements and exact session days",
+    "prerequisite waivers and transfer equivalencies",
+    "whether remedials count toward semester caps",
+    "registration restrictions and clinical overload policies",
+    "official meaning of graduation exception for 1001448",
+    "university choice category 9h label (track mixing is resolved: prohibited by user)",
+    "same-term paired courses passed previously and repeat exceptions",
+    "possible timetable breaks and travel time"
+  ],
+  "language_track_policy": {
+    "name": "mutually_exclusive_language_tracks",
+    "source": "user_clarification_2026_10_23",
+    "selection": "exactly_one_of",
+    "allowed_tracks": {
+      "german": [
+        "5001190",
+        "5001191",
+        "5001192"
+      ],
+      "english": [
+        "5001193",
+        "5001194",
+        "5001195"
+      ]
+    },
+    "track_credits": 9,
+    "mixing_between_tracks_allowed": false,
+    "mandatory_course_not_in_elective_track": [
+      "5001121"
+    ],
+    "prerequisites_remain_in_effect": true,
+    "validation_rules": [
+      "Proposals that count any electives from both tracks toward the same elective group must be rejected.",
+      "If an official student record includes completed electives from a track, restrict elective suggestions to that same track until an authorized curricular exception is verified.",
+      "If the student has already completed courses from both tracks, flag for manual registrar review rather than silently picking a track.",
+      "Mandatory English 1 (5001121) is compatible with choosing the German elective track and is not counted in its 9 elective credits.",
+      "Keep the PDF prerequisite sequence intact within each track."
+    ],
+    "source_note": "The exclusive-track rule is supplied by the user; the PDF lists the language courses and their prerequisites but does not explicitly say that tracks cannot mix."
+  }
+}
+

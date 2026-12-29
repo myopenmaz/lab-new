@@ -1,0 +1,67 @@
+.schedule-suggestions{--cbc-navy:#043172;--cbc-blue:#2063b2;--cbc-light:#3478c9;--cbc-ice:#e2e8f4;--cbc-paper:#f5f5f7;scroll-margin-top:110px;margin-block:2rem;padding:clamp(.85rem,2.2vw,1.5rem);border:1px solid var(--cbc-ice);border-radius:20px;background:#fff;color:#102b52;min-width:0;box-shadow:0 15px 45px #0431720a}
+.schedule-suggestions p{line-height:1.65}
+.schedule-suggestions__header{padding:1rem 1.2rem;border-radius:8px;background:var(--cbc-navy);color:#fff}
+.schedule-suggestions__eyebrow{display:block;font-size:.74rem;font-weight:800;letter-spacing:.02em;color:#bcd5f9}
+.schedule-suggestions__header h2{margin:.25rem 0 .2rem;font-size:clamp(1.3rem,2.4vw,1.65rem);line-height:1.3}
+.schedule-suggestions__header p{margin:0;max-width:60ch;color:#e6effd;font-size:.94rem}
+.schedule-suggestions__source{margin:.85rem .25rem;color:#526887;font-size:.78rem;overflow-wrap:anywhere}
+.schedule-suggestions__warning{padding:.7rem .9rem;border-inline-start:3px solid #c47a11;border-radius:7px;background:#fff8e9;color:#60420f;font-size:.85rem}
+.schedule-suggestions__synthetic{display:grid;gap:.2rem;margin-bottom:.75rem;padding:.75rem .95rem;border:1px solid #b56810;border-radius:10px;background:#fff6df;color:#633c08;line-height:1.5}
+.schedule-suggestions__synthetic strong{font-size:.92rem}
+.schedule-suggestions__form{display:grid;gap:.8rem;padding:.95rem 0 0}
+.schedule-suggestions__course-selection{border:1px solid var(--cbc-ice);border-radius:10px;background:#fff}
+.schedule-suggestions__course-selection summary{min-height:48px;display:list-item;padding:.7rem .9rem;cursor:pointer;font-weight:800;color:var(--cbc-navy)}
+.schedule-suggestions__course-selection summary span{margin-inline-start:.4rem;font-weight:500;color:#657893}
+.schedule-suggestions__course-selection>p{padding:0 .9rem;margin:.2rem 0 .5rem;color:#526887;font-size:.84rem}
+.schedule-suggestions__course-prefs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.2rem .5rem;max-height:15rem;overflow:auto;padding:.2rem .85rem .85rem}
+.schedule-suggestions__course-prefs label{display:flex;align-items:center;gap:.5rem;min-height:44px;font-size:.83rem;font-weight:650}
+.schedule-suggestions__course-prefs input{accent-color:var(--cbc-blue);width:18px;height:18px;flex:none}
+.schedule-suggestions__form>button{justify-self:start;min-height:50px;min-width:220px;padding:.75rem 1.2rem;border:0;border-radius:9px;background:var(--cbc-blue);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 6px 15px #2063b22b}
+.schedule-suggestions__form>button span{margin-inline-start:.7rem}
+.schedule-suggestions__form>button:hover{background:var(--cbc-navy)}
+.schedule-suggestions__form>button:disabled{opacity:.55;cursor:not-allowed}
+.schedule-suggestions button:focus-visible,.schedule-suggestions input:focus-visible,.schedule-suggestions summary:focus-visible,.schedule-suggestions__timetable:focus-visible{outline:3px solid #3478c9;outline-offset:3px}
+.schedule-suggestions__results{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid var(--cbc-ice)}
+.schedule-suggestions__result-status{margin:0 0 1rem;color:#526887;font-size:.85rem}
+.schedule-suggestions__result-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.75rem}
+.schedule-suggestions__result-head .schedule-suggestions__eyebrow{color:var(--cbc-blue)}
+.schedule-suggestions__result-head h3{margin:.1rem 0 0;color:var(--cbc-navy);font-size:clamp(1.2rem,2.6vw,1.55rem)}
+.schedule-suggestions__valid{flex:none;border:1px solid #bdd8cb;border-radius:999px;padding:.36rem .7rem;background:#edf7f1;color:#14603b;font-size:.78rem;font-weight:800}
+.schedule-suggestions__option-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.8rem}
+.schedule-suggestions__option-nav button{min-height:42px;padding:.52rem .9rem;border:1px solid #bacce4;border-radius:8px;background:#fff;color:var(--cbc-navy);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.schedule-suggestions__option-nav button[aria-pressed=true]{border-color:var(--cbc-blue);background:var(--cbc-blue);color:#fff}
+.schedule-suggestions__option-nav .schedule-suggestions__more{border-style:dashed;color:var(--cbc-blue)}
+.schedule-suggestions__option{min-width:0;overflow:hidden;border:1px solid #c7d5e9;border-radius:12px;background:#fff}
+.schedule-suggestions__metrics{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.2rem;padding:.8rem 1rem;border-bottom:1px solid var(--cbc-ice);background:var(--cbc-paper);font-size:.83rem;color:#345477}
+.schedule-suggestions__metrics strong{color:var(--cbc-navy);font-size:1.05rem}
+.schedule-suggestions__table-shell{position:relative;padding:.8rem;background:#fff}
+.schedule-suggestions__term{margin:0 0 .65rem;color:var(--cbc-navy);font-size:1rem;font-weight:800}
+.schedule-suggestions__scroll-hint{display:none;margin:0 0 .45rem;color:var(--cbc-blue);font-size:.77rem;font-weight:750}
+.schedule-suggestions__timetable{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid #b8cbe4;border-radius:7px;background:#fff;scrollbar-color:#7ca5db #edf2f9;scrollbar-width:thin}
+.schedule-suggestions__timetable table{width:100%;min-width:850px;border-collapse:collapse;table-layout:fixed;direction:rtl}
+.schedule-col-code{width:92px}.schedule-col-name{width:210px}.schedule-col-section{width:58px}.schedule-col-credits{width:48px}.schedule-col-time{width:85px}.schedule-col-days{width:120px}.schedule-col-instructor{width:150px}
+.schedule-suggestions__timetable caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.schedule-suggestions__timetable th,.schedule-suggestions__timetable td{border:1px solid #c5d1e3;padding:.55rem .5rem;text-align:center;vertical-align:middle;line-height:1.5;overflow-wrap:anywhere}
+.schedule-suggestions__timetable thead th{height:48px;background:var(--cbc-navy);color:#fff;font-size:.84rem;font-weight:800;white-space:nowrap}
+.schedule-suggestions__timetable tbody{color:#17385f;font-size:.83rem}
+.schedule-suggestions__timetable tbody tr:nth-child(even){background:#eef3fa}
+.schedule-suggestions__timetable tbody th{font-weight:800;color:var(--cbc-navy)}
+.schedule-suggestions__timetable .schedule-suggestions__course-name{text-align:right;font-weight:750}
+.schedule-suggestions__details{margin:0 .8rem;border-top:1px solid var(--cbc-ice)}
+.schedule-suggestions__details summary{min-height:46px;padding:.65rem 0;cursor:pointer;font-weight:800;color:var(--cbc-blue)}
+.schedule-suggestions__details ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.5rem;list-style:none;margin:0;padding:0 0 .8rem}
+.schedule-suggestions__details li{padding:.6rem;border-radius:7px;background:#f3f6fb}
+.schedule-suggestions__details li strong,.schedule-suggestions__details li span{display:block;font-size:.8rem;line-height:1.5}
+.schedule-suggestions__caution{margin:0;padding:.45rem .8rem .85rem;font-size:.76rem;color:#526887}
+.schedule-suggestions[data-synthetic-preview=true] .schedule-suggestions__option{border-color:#c99c57}
+@media(max-width:900px){.schedule-suggestions__scroll-hint{display:block}}
+@media(max-width:650px){.schedule-suggestions{margin-inline:0;padding:.7rem}.schedule-suggestions__header{padding:.9rem}.schedule-suggestions__form>button{width:100%}.schedule-suggestions__metrics{gap:.35rem .8rem}.schedule-suggestions__table-shell{padding:.55rem}.schedule-suggestions__result-head{align-items:flex-start}}
+@media print{
+ .schedule-suggestions{box-shadow:none;border:0;padding:0}
+ .schedule-suggestions__form,.schedule-suggestions__option-nav,.schedule-suggestions__scroll-hint,.schedule-suggestions__details,.schedule-suggestions__caution{display:none!important}
+ .schedule-suggestions__option{overflow:visible;border:0}
+ .schedule-suggestions__timetable{overflow:visible;border:0}
+ .schedule-suggestions__timetable table{min-width:0;width:100%;table-layout:auto;font-size:8pt}
+ .schedule-suggestions__timetable th,.schedule-suggestions__timetable td{padding:3px;overflow-wrap:normal}
+}
+

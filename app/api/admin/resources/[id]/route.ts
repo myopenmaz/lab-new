@@ -1,0 +1,12 @@
+import {NextResponse} from 'next/server';import {currentAdmin,can} from '../../../../../lib/auth';import {supabaseAdmin} from '../../../../../lib/supabase';import {deleteR2Object} from '../../../../../lib/r2';import {deleteResourceWithObject} from '../../../../../lib/resource-deletion';import {RESOURCE_TYPES} from '../../../../../lib/constants';import {validDeleteCode} from '../../../../../lib/delete-confirmation';
+export async function PATCH(req:Request,{params}:{params:Promise<{id:string}>}){const a=await currentAdmin();if(!a||!can(a,'edit_resources'))return NextResponse.json({error:'Forbidden'},{status:403});const {id}=await params,b=await req.json(),sb=supabaseAdmin();const {data:old}=await sb.from('resources').select('*').eq('id',id).is('deleting_at',null).maybeSingle();if(!old)return NextResponse.json({error:'Resource not found'},{status:404});const u:any={updated_at:new Date().toISOString()};if(b.course_id!==undefined)u.course_id=String(b.course_id);if(b.chapter!==undefined)u.chapter=String(b.chapter||'');if(b.type!==undefined){if(!RESOURCE_TYPES.includes(String(b.type) as any))return NextResponse.json({error:'Invalid type'},{status:400});u.type=String(b.type)}if(b.published!==undefined)u.published=!!b.published;if(b.action==='restore'){u.archived_at=null;u.published=b.published!==undefined?!!b.published:true}if(b.contributor_member_id!==undefined){const {data:m}=await sb.from('admin_users').select('id,display_name,username').eq('id',String(b.contributor_member_id)).maybeSingle();if(!m)return NextResponse.json({error:'Contributor not found'},{status:400});u.contributor_member_id=m.id;u.contributor_name=m.display_name||m.username}const {data,error}=await sb.from('resources').update(u).eq('id',id).is('deleting_at',null).select('*,courses(name)').single();if(error)return NextResponse.json({error:error.message},{status:400});return NextResponse.json({ok:true,resource:data})}
+
+export async function DELETE(req:Request,{params}:{params:Promise<{id:string}>}){
+ const a=await currentAdmin();if(!a||!can(a,'delete_resources'))return NextResponse.json({error:'Forbidden'},{status:403});
+ const b=await req.json().catch(()=>({}));
+ if(!validDeleteCode(b.confirm))return NextResponse.json({error:'رمز تأكيد الحذف غير صحيح'},{status:400});
+ const {id}=await params;
+ const result=await deleteResourceWithObject(supabaseAdmin(),id,deleteR2Object);
+ if(result.ok===true)return NextResponse.json({ok:true,deleted:true});
+ return NextResponse.json({error:result.error},{status:result.status});
+}

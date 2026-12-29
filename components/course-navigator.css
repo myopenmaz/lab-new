@@ -1,0 +1,40 @@
+.course-navigator{color:var(--ink)}
+.curriculum-tree-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:22px 24px;border-radius:18px;background:linear-gradient(115deg,var(--cbc-navy),var(--cbc-blue));color:#fff}
+.curriculum-tree-header h2{margin:0 0 7px;font-size:1.45rem;line-height:1.45}
+.curriculum-tree-hours{margin:0;font-weight:800;letter-spacing:.02em;text-align:right}
+.curriculum-tree-intro{max-width:520px;margin:0;opacity:.9;line-height:1.75;font-size:.86rem}
+.curriculum-legend{display:flex;flex-wrap:wrap;gap:9px 16px;margin:15px 2px 12px}
+.curriculum-legend-item{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:800;color:var(--cbc-navy)}
+.curriculum-legend-item i{display:block;width:22px;height:11px;border-radius:999px;border:2px solid var(--cbc-navy);background:#fff}
+.curriculum-legend-item--college i{border-color:var(--cbc-blue)}
+.curriculum-legend-item--nursing i{border-color:var(--cbc-light-blue)}
+.curriculum-legend-item--elective i{border-color:var(--cbc-navy);border-style:dashed;background:var(--cbc-ice)}
+.curriculum-tree-scroll{position:relative;overflow:auto;max-height:76vh;border:1px solid var(--cbc-ice);border-radius:18px;background:var(--cbc-off-white);direction:ltr;overscroll-behavior:contain;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.curriculum-tree-scroll:focus-visible{outline:3px solid var(--cbc-light-blue);outline-offset:2px}
+.curriculum-tree-canvas{position:relative;direction:ltr;min-height:420px}
+.curriculum-band{position:absolute;left:14px;right:14px;z-index:0;box-sizing:border-box;border:1px solid var(--cbc-ice);border-radius:18px;background:#fff}
+.curriculum-band>span{position:absolute;top:13px;left:18px;display:inline-flex;align-items:center;min-height:25px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:900;direction:rtl;color:var(--cbc-navy);background:var(--cbc-ice)}
+.curriculum-band--college{background:color-mix(in srgb,var(--cbc-blue) 4%,#fff)}
+.curriculum-band--nursing{background:color-mix(in srgb,var(--cbc-light-blue) 5%,#fff)}
+.curriculum-band--elective{background:color-mix(in srgb,var(--cbc-ice) 60%,#fff);border-style:dashed}
+.curriculum-edges{position:absolute;inset:0;z-index:1;overflow:visible;pointer-events:none}
+.curriculum-edge{fill:none;stroke:var(--cbc-blue);stroke-width:2.2;opacity:.58}
+.curriculum-edges marker path{fill:var(--cbc-blue)}
+.curriculum-node{position:absolute;z-index:2;box-sizing:border-box;display:flex;flex-direction:column;padding:14px 15px 13px;border:1px solid var(--cbc-ice);border-top:5px solid var(--cbc-navy);border-radius:15px;background:#fff;box-shadow:0 5px 16px color-mix(in srgb,var(--cbc-navy) 9%,transparent);direction:rtl;text-align:right}
+.curriculum-node--college{border-top-color:var(--cbc-blue)}
+.curriculum-node--nursing{border-top-color:var(--cbc-light-blue)}
+.curriculum-node--elective{border-top-color:var(--cbc-navy);border-top-style:dashed;background:color-mix(in srgb,var(--cbc-ice) 35%,#fff)}
+.curriculum-node h3{margin:0;min-height:40px;color:var(--cbc-navy);font-size:14px;line-height:1.45;font-weight:900}
+.curriculum-node-meta{margin:4px 0 8px;color:var(--cbc-blue);font-size:11.5px;font-weight:800;text-align:right}
+.curriculum-node-requirement{margin-top:auto;padding-top:8px;border-top:1px solid var(--cbc-ice);line-height:1.45}
+.curriculum-node-requirement span{display:block;margin-bottom:2px;color:var(--muted);font-size:9.5px;font-weight:800}
+.curriculum-node-requirement b{display:block;color:var(--ink);font-size:11.5px;font-weight:750;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.curriculum-tree-hint{margin:10px 4px 0;color:var(--muted);font-size:.76rem;line-height:1.6}
+@media(max-width:760px){
+  .curriculum-tree-header{display:block;padding:18px}
+  .curriculum-tree-header h2{font-size:1.2rem}
+  .curriculum-tree-intro{margin-top:11px;font-size:.8rem}
+  .curriculum-legend{gap:8px 11px}
+  .curriculum-legend-item{font-size:.7rem}
+  .curriculum-tree-scroll{max-height:72vh;border-radius:14px}
+}

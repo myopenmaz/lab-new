@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cbc-lab-test",
+  "account_id": "ea606c8df99a64c9e4cecd5f9a5dc021",
+  "workers_dev": true,
+  "compatibility_date": "2026-09-24",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "main": "vinext/server/app-router-entry",
+  "preview_urls": false,
+  "vars": {
+    "CBC_ENV": "lab",
+    "CBC_LAB_SUPABASE_REF": "cmdqjkgsiyjyrijxhiiw",
+    "SUPABASE_URL": "https://cmdqjkgsiyjyrijxhiiw.supabase.co"
+  },
+  "assets": {
+    "not_found_handling": "none"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "r2_buckets": [
+    {
+      "binding": "CBC_FILES",
+      "bucket_name": "cbc-lab-files"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cbc-lab-db",
+      "database_id": "97908ebe-729d-4594-9ed4-6de0b38ca078"
+    }
+  ]
+,
+  // Enable after activating R2 on this account (bucket: cbc-lab-files):
+  // "r2_buckets": [{ "binding": "CBC_FILES", "bucket_name": "cbc-lab-files" }]
+}

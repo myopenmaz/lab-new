@@ -1,0 +1,35 @@
+{
+  "name": "cbc-testing-lab",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:worker": "vite --host 127.0.0.1 --port 3018",
+    "preview:worker": "vite preview --host 127.0.0.1 --port 3018",
+    "build": "vite build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "cf:build": "vite build",
+    "cf:deploy": "node scripts/lab-preflight.mjs --strict && vinext deploy",
+    "lab:check": "node scripts/lab-preflight.mjs"
+  },
+  "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.117.2",
+    "next": "^16.3.6",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.3.289",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-server-dom-webpack": "19.2.6",
+    "vinext": "^1.0.0-beta.12"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.60.0",
+    "typescript": "5.8.2",
+    "vite": "^8.3.1"
+  },
+  "type": "module"
+}

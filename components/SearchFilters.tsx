@@ -1,0 +1,7 @@
+'use client';
+import {useState} from 'react';
+import {RESOURCE_TYPE_LABELS} from '../lib/constants';
+export default function SearchFilters({query,filters,courses,creators}:{query:string;filters:Record<string,string|undefined>;courses:{id:string;name:string}[];creators:{id:string;name:string}[]}){
+ const [open,setOpen]=useState(Object.values(filters).some(Boolean));
+ return <div className="search-filters"><button type="button" aria-expanded={open} onClick={()=>setOpen(!open)}>عوامل التصفية {open?'−':'+'}</button>{open&&<form action="/search" method="get"><input type="hidden" name="q" value={query}/><label>المادة<select name="course" defaultValue={filters.course||''}><option value="">كل المواد</option>{courses.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>نوع الملف<select name="type" defaultValue={filters.type||''}><option value="">كل الأنواع</option>{Object.entries(RESOURCE_TYPE_LABELS).filter(([k])=>k!=='video').map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><label>المساهم<select name="creator" defaultValue={filters.creator||''}><option value="">كل المساهمين</option>{creators.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>الفصل<input name="topic" defaultValue={filters.topic||''} placeholder="اسم الفصل"/></label><label>السنة<input name="year" inputMode="numeric" maxLength={4} defaultValue={filters.year||''} placeholder="مثال 2025"/></label><button type="submit">تطبيق</button></form>}</div>;
+}

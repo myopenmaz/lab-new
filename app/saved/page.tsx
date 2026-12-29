@@ -1,0 +1,2 @@
+import {redirect} from 'next/navigation';
+export default function SavedPage(){redirect('/my-library?tab=saved')}

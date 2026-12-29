@@ -1,0 +1,2 @@
+import {NextResponse} from 'next/server';import {currentStudent,logStudentActivity} from '../../../../lib/student-auth';import {createUserClient} from '../../../../lib/supabase-server';
+export async function POST(){const s=await currentStudent();if(s)await logStudentActivity(s.student.id,'logout');const client=await createUserClient();await client.auth.signOut();return NextResponse.json({ok:true});}
