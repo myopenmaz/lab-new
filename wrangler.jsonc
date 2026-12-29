@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cbc-lab-test",
+  "name": "lab-new",
   "account_id": "ea606c8df99a64c9e4cecd5f9a5dc021",
   "workers_dev": true,
   "compatibility_date": "2026-09-24",
@@ -33,7 +33,4 @@
       "database_id": "97908ebe-729d-4594-9ed4-6de0b38ca078"
     }
   ]
-,
-  // Enable after activating R2 on this account (bucket: cbc-lab-files):
-  // "r2_buckets": [{ "binding": "CBC_FILES", "bucket_name": "cbc-lab-files" }]
 }
