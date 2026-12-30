@@ -239,16 +239,10 @@ test('functionality: health route checks R2', async () => {
   assert.match(health, /checks\.r2/);
 });
 
-test('functionality: health route checks Supabase', async () => {
+test('functionality: health route checks D1', async () => {
   const health = read('app/api/health/route.ts');
-  assert.match(health, /checks\.supabase/);
-  assert.match(health, /SUPABASE_URL/);
-});
-
-test('functionality: health route checks Supabase admin', async () => {
-  const health = read('app/api/health/route.ts');
-  assert.match(health, /checks\.supabaseAdmin/);
-  assert.match(health, /SUPABASE_SECRET_KEY/);
+  assert.match(health, /healthCheckD1/);
+  assert.match(health, /checks\.d1/);
 });
 
 test('functionality: health route returns healthy/degraded status', async () => {
@@ -307,7 +301,7 @@ test('functionality: PDF download streams object.body', async () => {
 test('functionality: Resource CRUD - create via upload route', async () => {
   const upload = read('app/api/resources/upload/route.ts');
   assert.match(upload, /\.insert\(/);
-  assert.match(upload, /from 'resources'/);
+  assert.match(upload, /from\('resources'\)/);
 });
 
 test('functionality: Resource CRUD - read via admin resource route', async () => {
@@ -335,9 +329,8 @@ test('functionality: Comments on resources route exists', async () => {
   assert.equal(pathExists('app/api/resources/[id]/comments/route.ts'), true);
 });
 
-test('functionality: Comments on resources table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Comments on resources table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /resource_comments/);
 });
 
@@ -345,9 +338,8 @@ test('functionality: Ratings on resources route exists', async () => {
   assert.equal(pathExists('app/api/resources/[id]/rating/route.ts'), true);
 });
 
-test('functionality: Ratings table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Ratings table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /resource_ratings/);
 });
 
@@ -363,9 +355,8 @@ test('functionality: Student course state/progress route exists', async () => {
   assert.equal(pathExists('app/api/student/course-state/route.ts'), true);
 });
 
-test('functionality: Student course state table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Student course state table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /student_course_state/);
 });
 
@@ -373,9 +364,8 @@ test('functionality: Student favorites route exists', async () => {
   assert.equal(pathExists('app/api/student/favorites/[id]/route.ts'), true);
 });
 
-test('functionality: Student favorites table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Student favorites table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /student_favorites/);
 });
 
@@ -383,9 +373,8 @@ test('functionality: Student notifications route exists', async () => {
   assert.equal(pathExists('app/api/student/notifications/route.ts'), true);
 });
 
-test('functionality: Student notifications table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Student notifications table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /student_notifications/);
 });
 
@@ -393,9 +382,8 @@ test('functionality: Activity logs route exists', async () => {
   assert.equal(pathExists('app/api/admin/activity/route.ts'), true);
 });
 
-test('functionality: Activity logs table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Activity logs table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /activity_logs/);
 });
 
@@ -403,9 +391,8 @@ test('functionality: Team moderation of reports route exists', async () => {
   assert.equal(pathExists('app/api/team/reports/route.ts'), true);
 });
 
-test('functionality: Resource reports table referenced in migrations', async () => {
-  const all = readdirSync(new URL('../supabase/migrations', import.meta.url))
-    .map((f) => read(`supabase/migrations/${f}`)).join('\n');
+test('functionality: Resource reports table referenced in D1 schema', async () => {
+  const all = read('d1/schema.sql');
   assert.match(all, /resource_reports/);
 });
 

@@ -59,7 +59,7 @@ export default function StudentLoginGateway(){
         {msg&&<div className={success?'form-success':'form-error'}>{msg}</div>}
         <button className="primary-btn" disabled={busy}>{busy?'جارٍ التنفيذ...':mode==='signup'?'إنشاء الحساب':'تسجيل الدخول'}</button>
       </form>
-      {mode==='signup'&&<div className="student-auth-hint">كلمة المرور محفوظة لدى Supabase Auth ولا يتم تخزينها في قاعدة بيانات CBC.</div>}
+      {mode==='signup'&&<div className="student-auth-hint">تُحفظ كلمة المرور مشفّرة داخل قاعدة بيانات المنصة ولا تظهر لأي عضو من الفريق.</div>}
     </div>
     <a className="portal-switch-link" href="/team">هل أنت عضو في فريق Code Blue؟ الدخول إلى بوابة الأعضاء ←</a>
     <div className="gateway-note">Code Blue Crew Nursing Team · Academic Library</div>

@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {supabaseAdmin} from '../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../lib/db';
 import {currentStudent,logStudentActivity} from '../../../../../lib/student-auth';
 import {currentAdmin,canPreviewTeamPdf} from '../../../../../lib/auth';
 import {getR2Object} from '../../../../../lib/r2';
@@ -17,7 +17,7 @@ export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){
  if(!teamAllowed&&!student)return NextResponse.json({error:'Unauthorized'},{status:401});
 
  const {id}=await params;
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  const {data:resource}=await sb.from('resources')
   .select('*,courses!inner(published,archived_at)')
   .eq('id',id).eq('published',true).is('archived_at',null)

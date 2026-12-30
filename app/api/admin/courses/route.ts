@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,can} from '../../../../lib/auth';
 import {validDeleteCode} from '../../../../lib/delete-confirmation';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function cleanSlug(v:string){return v.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').replace(/-+/g,'-')}
@@ -13,7 +13,7 @@ export async function POST(req:Request){
  let b:any;
  try{b=await req.json()}catch{return NextResponse.json({error:'Invalid request'},{status:400})}
 
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  let official:any=null;
  const officialId=String(b.curriculum_course_id||'').trim();
  if(officialId){
@@ -75,7 +75,7 @@ export async function PATCH(req:Request){
  if(b.sort_order!==undefined)u.sort_order=Number(b.sort_order||0);
  if(b.published!==undefined)u.published=!!b.published;
  if(b.action==='restore'){u.archived_at=null;u.published=b.published!==undefined?!!b.published:true}
- const {data,error}=await supabaseAdmin().from('courses').update(u).eq('id',id).select().single();
+ const {data,error}=await dbAdmin().from('courses').update(u).eq('id',id).select().single();
  if(error)return NextResponse.json({error:error.message},{status:400});
  return NextResponse.json({ok:true,course:data});
 }
@@ -84,7 +84,7 @@ export async function DELETE(req:Request){
  const a=await currentAdmin();if(!a||!can(a,'manage_courses'))return NextResponse.json({error:'Forbidden'},{status:403});
  const b=await req.json().catch(()=>({}));if(!validDeleteCode(b.confirm))return NextResponse.json({error:'رمز تأكيد الحذف غير صحيح'},{status:400});
  const id=String(b.id||'');if(!id)return NextResponse.json({error:'Course id is required'},{status:400});
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  const {count,error:lookupError}=await sb.from('resources').select('id',{head:true,count:'exact'}).eq('course_id',id);
  if(lookupError){console.error('CBC course resource lookup failed',{id,code:lookupError.code});return NextResponse.json({error:'تعذر التحقق من ملفات المساق'},{status:500})}
  if(count)return NextResponse.json({error:'احذف ملفات المساق أولًا، ثم احذف المساق. لن تُحذف ملفات R2 تلقائيًا مع المساق.'},{status:409});

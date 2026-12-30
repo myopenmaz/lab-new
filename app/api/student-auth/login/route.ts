@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
-import {createUserClient} from '../../../../lib/supabase-server';
-import {ensureStudentForAuthUser,logStudentActivity} from '../../../../lib/student-auth';
+import {authenticateStudent,startStudentSession,logStudentActivity} from '../../../../lib/student-auth';
+import {dbAdmin} from '../../../../lib/db';
 import {clientIp,consumeRateLimit} from '../../../../lib/security-rate-limit';
 
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,25 +23,20 @@ export async function POST(req:Request){
     const retryAfter=Math.max(ipLimit.retryAfter,credentialLimit.retryAfter,60);
     return NextResponse.json({error:'محاولات كثيرة. حاول مرة أخرى لاحقًا.'},{status:429,headers:{'Retry-After':String(retryAfter),'Cache-Control':'no-store'}});
   }
-  const client=await createUserClient();
-  const {data,error}=await client.auth.signInWithPassword({email,password});
-  if(error||!data.user){
-    if((error as any)?.code==='email_not_confirmed'){
-      return NextResponse.json({error:'تم إنشاء الحساب، لكن يجب تأكيد البريد الإلكتروني أولًا.'},{status:403,headers:{'Cache-Control':'no-store'}});
-    }
-    return NextResponse.json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  const {student,error}=await authenticateStudent(email,password);
+  if(error){
+    console.error('Student login lookup failed',{code:error.code});
+    return NextResponse.json({error:'تعذر تسجيل الدخول الآن. حاول مرة أخرى.'},{status:500,headers:{'Cache-Control':'no-store'}});
   }
+  if(!student)return NextResponse.json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},{status:401,headers:{'Cache-Control':'no-store'}});
+  if(!student.active)return NextResponse.json({error:'هذا الحساب موقوف. تواصل مع فريق Code Blue.'},{status:403,headers:{'Cache-Control':'no-store'}});
   try{
-    const ensured=await ensureStudentForAuthUser(data.user);
-    if(ensured.disabled){
-      await client.auth.signOut();
-      return NextResponse.json({error:'هذا الحساب موقوف. تواصل مع فريق Code Blue.'},{status:403,headers:{'Cache-Control':'no-store'}});
-    }
-    await logStudentActivity(ensured.student.id,'login');
+    await startStudentSession(student.id);
+    await dbAdmin().from('students').update({last_login_at:new Date().toISOString()}).eq('id',student.id);
+    await logStudentActivity(student.id,'login');
     return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
   }catch(error){
-    console.error('Student login provisioning failed',error);
-    await client.auth.signOut();
+    console.error('Student login session failed',error);
     return NextResponse.json({error:'تعذر فتح حساب الطالب الآن. حاول مرة أخرى.'},{status:500,headers:{'Cache-Control':'no-store'}});
   }
 }

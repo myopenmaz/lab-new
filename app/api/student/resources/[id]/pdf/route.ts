@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentStudent} from '../../../../../../lib/student-auth';
-import {supabaseAdmin} from '../../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../../lib/db';
 import {getR2Object,headR2Object} from '../../../../../../lib/r2';
 import {parsePdfRange} from '../../../../../../lib/pdf-range';
 
@@ -10,7 +10,7 @@ export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
   const student=await currentStudent();
   if(!student)return NextResponse.json({error:'Unauthorized'},{status:401});
   const {id}=await params;
-  const {data:resource,error}=await supabaseAdmin().from('resources')
+  const {data:resource,error}=await dbAdmin().from('resources')
     .select('storage_key,courses!inner(published,archived_at)')
     .eq('id',id).eq('published',true).is('archived_at',null)
     .eq('courses.published',true).is('courses.archived_at',null).maybeSingle();

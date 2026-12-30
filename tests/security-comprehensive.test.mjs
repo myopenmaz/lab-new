@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const ROOT = '/storage/emulated/0/cbc/main/cbc-lab-test-main';
+const ROOT = new URL('..', import.meta.url);
 
 function read(rel) {
-  return readFileSync(new URL(rel, `file://${ROOT}/`), 'utf8');
+  return readFileSync(new URL(rel, ROOT), 'utf8');
 }
 
 function exists(rel) {
   try {
-    readFileSync(new URL(rel, `file://${ROOT}/`), 'utf8');
+    readFileSync(new URL(rel, ROOT), 'utf8');
     return true;
   } catch {
     return false;
@@ -129,10 +129,12 @@ test('security-comprehensive: Permissions-Policy header present', () => {
   assert.ok(/Permissions-Policy/.test(read('next.config.mjs')));
 });
 
-test('security-comprehensive: SUPABASE_SECRET_KEY only env ref, not hardcoded value', () => {
-  const supabaseTs = read('lib/supabase.ts');
-  assert.ok(/required\('SUPABASE_SECRET_KEY'\)/.test(supabaseTs));
-  assert.ok(!/SUPABASE_SECRET_KEY\s*=\s*['"]/.test(supabaseTs));
+test('security-comprehensive: D1 and R2 bindings are configured without hardcoded credentials', () => {
+  const wrangler = read('wrangler.jsonc');
+  assert.ok(/"binding"\s*:\s*"DB"/.test(wrangler));
+  assert.ok(/"binding"\s*:\s*"CBC_FILES"/.test(wrangler));
+  assert.ok(!/sb_secret_|sb_publishable_|eyJhbGciOi/.test(wrangler));
+  assert.ok(!/supabase/i.test(wrangler));
 });
 
 test('security-comprehensive: .env.example committed', () => {
@@ -167,15 +169,13 @@ test('security-comprehensive: no ../ path traversal in R2 key generation', () =>
 });
 
 test('security-comprehensive: lab-boundary fail-closed checks CBC_ENV', () => {
-  assert.ok(/CBC_ENV\s*!==\s*'lab'/.test(read('lib/lab-boundary.ts')));
+  assert.ok(/CBC_ENV[\s\S]*!==\s*'lab'/.test(read('lib/lab-boundary.ts')));
 });
 
-test('security-comprehensive: lab-boundary validates Supabase URL origin', () => {
-  assert.ok(/new URL\(input\)/.test(read('lib/lab-boundary.ts')));
-});
-
-test('security-comprehensive: lab-boundary rejects non-https', () => {
-  assert.ok(/url\.protocol\s*!==\s*'https:'/.test(read('lib/lab-boundary.ts')));
+test('security-comprehensive: lab-boundary checks CBC_ENV fails closed', () => {
+  const src = read('lib/lab-boundary.ts');
+  assert.ok(/CBC_ENV/.test(src));
+  assert.ok(/throw new Error/.test(src));
 });
 
 test('security-comprehensive: auth entry route auth/login exists', () => {
@@ -248,11 +248,11 @@ for (const route of API_ROUTES) {
 }
 
 for (const route of API_ROUTES) {
-  test(`security-comprehensive: route calls Supabase or R2 ${route}`, () => {
+  test(`security-comprehensive: route calls D1 or R2 ${route}`, () => {
     const content = read(route);
     assert.ok(
-      /supabaseAdmin|createUserClient|headR2Object|putR2Object|getR2Object|deleteR2Object|env\.CBC_FILES|getPresenceSnapshot|getSiteSettings|publishedResource|publishedCourse/.test(content),
-      `${route} must call Supabase or R2 (directly or via data layer)`
+      /dbAdmin|currentStudent|createStudentAccount|startStudentSession|clearStudentSession|headR2Object|putR2Object|getR2Object|deleteR2Object|env\.CBC_FILES|getPresenceSnapshot|getSiteSettings|publishedResource|publishedCourse/.test(content),
+      `${route} must call D1 or R2 (directly or via data layer)`
     );
   });
 }
@@ -317,8 +317,8 @@ test('security-comprehensive: finding-8 X-Frame-Options', () => {
   assert.ok(/X-Frame-Options/.test(read('next.config.mjs')));
 });
 
-test('security-comprehensive: finding-9 no hardcoded SUPABASE_SECRET_KEY value', () => {
-  assert.ok(!/SUPABASE_SECRET_KEY\s*=\s*['"]/.test(read('lib/supabase.ts')));
+test('security-comprehensive: finding-9 no hardcoded database credentials', () => {
+  assert.ok(!/sb_secret_|sk_live_|AKIA[A-Z0-9]{16}/.test(read('lib/db.ts')));
 });
 
 test('security-comprehensive: finding-10 no ../ in R2 key generation', () => {

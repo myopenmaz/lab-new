@@ -22,18 +22,19 @@ test('default failClosed=false means fail-open on RPC error', async () => {
   assert.ok(limit.includes('remaining:failClosed?0:limit'), 'remaining is 0 only when fail-closed');
 });
 
-test('consume_security_rate_limit RPC is called via supabaseAdmin().rpc()', async () => {
+test('consume_security_rate_limit RPC is called via dbAdmin().rpc()', async () => {
   const limit = read('lib/security-rate-limit.ts');
-  assert.ok(limit.includes("supabaseAdmin().rpc('consume_security_rate_limit',"), 'server route calls the RPC');
+  assert.ok(limit.includes("dbAdmin().rpc('consume_security_rate_limit',"), 'server route calls the RPC');
   assert.ok(limit.includes('{p_key:key,p_limit:limit,p_window_seconds:windowSeconds}'), 'RPC parameters passed');
 });
 
-test('consume_security_rate_limit RPC function is defined in migrations', async () => {
-  const sql = read('supabase/migrations/20260925141802_legacy_base_compatibility.sql');
-  assert.ok(sql.includes('CREATE OR REPLACE FUNCTION public.consume_security_rate_limit'), 'function created');
-  assert.ok(sql.includes('RETURNS TABLE(allowed boolean,remaining integer,retry_after integer)'), 'return shape declared');
-  assert.ok(sql.includes('REVOKE ALL ON FUNCTION public.consume_security_rate_limit'), 'public execute revoked');
-  assert.ok(sql.includes('GRANT EXECUTE ON FUNCTION public.consume_security_rate_limit(text,integer,integer) TO service_role'), 'service_role can execute');
+test('consume_security_rate_limit RPC is implemented in lib/db.ts with D1 table', async () => {
+  const db = read('lib/db.ts');
+  const schema = read('d1/schema.sql');
+  assert.ok(db.includes("if (name === 'consume_security_rate_limit')"), 'RPC implemented');
+  assert.ok(db.includes('function rpcConsumeRateLimit'), 'rate limit implementation present');
+  assert.ok(db.includes('retry_after'), 'return shape includes retry_after');
+  assert.ok(schema.includes('CREATE TABLE IF NOT EXISTS security_rate_limits'), 'D1 table defined');
 });
 
 test('consumeRateLimit returns {allowed, remaining, retryAfter, unavailable} shape', async () => {

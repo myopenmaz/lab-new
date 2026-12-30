@@ -1,37 +1,21 @@
 # CBC LAB — secure runtime configuration (no credentials in Git)
 
 ## Environment boundary
-Only the LAB Cloudflare account and LAB Supabase project can be used. The application Worker name is `cbc-lab-platform`; other existing Workers are unrelated and must not be edited.
+Only the LAB Cloudflare account `ea606c8df99a64c9e4cecd5f9a5dc021` may be used. The application Worker is `lab-new` (https://lab-new.giyut461.workers.dev); other existing Workers are unrelated and must not be edited. The fail-closed `CBC_ENV=lab` boundary (`lib/lab-boundary.ts`, `assertLabEnvironment`) must remain in place and must never be bypassed or relaxed in the Lab.
 
 | Runtime binding | Type | Destination | Source |
 | --- | --- | --- | --- |
 | `CBC_ENV` | Non-secret Worker variable | `wrangler.jsonc` | Literal `lab` |
-| `CBC_LAB_SUPABASE_REF` | Non-secret Worker variable | `wrangler.jsonc` | LAB project reference |
-| `SUPABASE_URL` | Non-secret Worker variable | `wrangler.jsonc` | LAB project HTTPS URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Worker **secret_text** | Cloudflare LAB Worker Settings > Variables and Secrets | Supabase LAB default publishable key |
-| `SUPABASE_SECRET_KEY` | Worker **secret_text**, server only | Cloudflare LAB Worker Settings > Variables and Secrets | Newly obtained LAB-only `sb_secret_` key, never a production key |
+| `DB` | D1 database binding | `wrangler.jsonc` | `cbc-lab-db` |
 | `CBC_FILES` | R2 bucket binding | `wrangler.jsonc` | `cbc-lab-files` |
-| `CLOUDFLARE_ACCOUNT_ID` | Deployment-scope account ID | Shell/CI environment (not website runtime credential) | LAB account only |
+| `CLOUDFLARE_ACCOUNT_ID` | Deployment-scope account ID | Shell/CI environment (not a website runtime credential) | LAB account only |
 
-### Important
-The app currently reads `process.env.SUPABASE_URL`, `process.env.SUPABASE_PUBLISHABLE_KEY`, and `process.env.SUPABASE_SECRET_KEY`. Use **regular per-Worker secret text bindings** (exposed as strings to the Worker runtime) when deploying the real application. Do not substitute an account-level Secrets Store binding without adapting code: that binding requires async `.get()` and is not the same runtime type.
-
-No key values are present in this file, `wrangler.jsonc`, or any other intended tracked LAB config. `SUPABASE_SECRET_KEY` grants elevated access and must never be sent to the browser or exposed as `NEXT_PUBLIC_*`.
+No runtime API secrets are required. Authentication state lives in D1 (`student_auth_users`, `student_sessions`, `admin_users`, `admin_sessions`) behind httpOnly cookies (`cbc_student_token`, `cbc_admin_token`); files live in R2. Never add database URLs, API keys, `NEXT_PUBLIC_*` secrets or legacy `SUPABASE_*` variables to `wrangler.jsonc`, `.env`, GitHub or chat — `scripts/lab-preflight.mjs` fails closed if any of these appear.
 
 ### Deployment gate
-1. Finish LAB-only database migrations and verify schema/RLS without using Production.
-2. Build and deploy only the real `cbc-lab-platform` Worker; ensure Workers.dev exposure/routes are intentional.
-3. Add the two Supabase LAB key values to the actual LAB Worker **Variables and Secrets** settings, not to Wrangler vars/GitHub.
-4. Inspect the Worker secrets metadata to confirm **names only**; never read back or log values.
-5. Test authentication and restricted routes, /api/health, and a single small test PDF in isolated R2.
+1. Apply/verify the Lab D1 schema (`d1/schema.sql`, `d1/seed.sql`) without touching production resources.
+2. Build and deploy only the `lab-new` Worker; ensure Workers.dev exposure/routes are intentional.
+3. Inspect deployed binding metadata to confirm **names only**; never read back or log values.
+4. Test authentication and restricted routes, `/api/health`, and a single small test PDF in isolated R2.
 
-## Status on 2026-10-30
-The real Worker is deployed at `https://cbc-lab-platform.codebluecrew.workers.dev`
-with the LAB R2 binding. `SUPABASE_PUBLISHABLE_KEY` and
-`SUPABASE_SECRET_KEY` are installed as Worker secrets. The live health route
-returns HTTP 200 with R2, public Supabase, and Supabase Admin checks all `ok`.
-This supersedes the earlier failed attempt and missing-secret state.
-
-Never paste secret values into chat, source, GitHub, command arguments or logs.
-Authentication and PDF workflows remain a separate QA step. Read
-`../REPORT.md` for current evidence and pending checks.
+Never paste secret values into chat, source, GitHub, command arguments or logs. Live verification of the deployed Worker is pending; do not treat configuration checks as runtime proof. See `LAB-STATE.md` for current status.

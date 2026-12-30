@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { currentAdmin, can } from '../../../lib/auth';
-import { supabaseAdmin } from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import { notifyCourseFollowers } from '../../../lib/notifications';
 
 function validYoutubeUrl(value:string){
@@ -23,7 +23,7 @@ export async function POST(req:Request){
     return NextResponse.json({error:'Course, title and a valid YouTube URL are required'},{status:400});
   }
 
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   let contributorId=String(body.contributor_member_id||admin.admin_users.id);
   let {data:member}=await sb.from('admin_users').select('id,display_name,username').eq('id',contributorId).maybeSingle();
   if(!member){ contributorId=admin.admin_users.id; member=admin.admin_users; }

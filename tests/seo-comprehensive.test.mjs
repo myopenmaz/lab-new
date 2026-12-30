@@ -45,8 +45,9 @@ test('SEO — Content Security Policy directives', async (t) => {
   await t.test('CSP frame-ancestors \'none\'', async (t) => { assert.ok(/frame-ancestors\s+['"]none['"]/.test(csp)); });
   await t.test('CSP img-src \'self\' data: blob: https:', async (t) => { assert.ok(/img-src\s+['"]self['"]\s+data:\s+blob:\s+https:/.test(csp)); });
   await t.test('CSP font-src \'self\' data:', async (t) => { assert.ok(/font-src\s+['"]self['"]\s+data:/.test(csp)); });
-  await t.test("CSP connect-src 'self' https://*.supabase.co wss://*.supabase.co", async (t) => {
-    assert.ok(/connect-src\s+['"]self['"]\s+https:\/\/\*.supabase.co\s+wss:\/\/\*.supabase.co/.test(csp));
+  await t.test("CSP connect-src 'self'", async (t) => {
+    assert.ok(/connect-src\s+['"]self['"]/.test(csp));
+    assert.doesNotMatch(csp, /supabase/i);
   });
   await t.test("CSP worker-src 'self' blob:", async (t) => { assert.ok(/worker-src\s+['"]self['"]\s+blob:/.test(csp)); });
   await t.test("CSP frame-src allows youtube.com and youtube-nocookie.com", async (t) => {
@@ -114,7 +115,7 @@ test('SEO — sitemap and connect/frame-src detail', async (t) => {
   const nc = read('next.config.mjs');
   await t.test('app/sitemap.ts missing (documented gap)', async (t) => { assert.ok(!fileExists('app/sitemap.ts')); });
   await t.test('no robots.txt at root (rely on CSP/headers)', async (t) => { assert.ok(!fileExists('robots.txt')); });
-  await t.test('connect-src allows Supabase', async (t) => { assert.ok(/\.supabase\.co/.test(nc)); });
+  await t.test('connect-src is self only', async (t) => { assert.ok(/connect-src\s+['"]self['"]/.test(nc)); assert.doesNotMatch(nc, /supabase/i); });
   await t.test('frame-src allows YouTube embed', async (t) => { assert.ok(/youtube\.com/.test(nc)); });
   await t.test('form-action self', async (t) => { assert.ok(/form-action/.test(nc)); });
   await t.test('upgrade-insecure-requests present', async (t) => { assert.ok(/upgrade-insecure-requests/.test(nc)); });

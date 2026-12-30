@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,can} from '../../../../lib/auth';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import {RESOURCE_TYPES,RESOURCE_TYPE_LABELS} from '../../../../lib/constants';
 import {createR2ObjectKey,headR2Object,deleteR2Object,getR2Object,putR2Object} from '../../../../lib/r2';
 import {PART_BYTES,maxPdfBytes,expectedPartBytes} from '../../../../lib/upload-policy';
@@ -20,13 +20,13 @@ async function authorized(){
 async function session(req:Request,admin:any){
   const id=new URL(req.url).searchParams.get('id');
   if(!id||!/^[0-9a-f-]{36}$/i.test(id))return null;
-  const {data,error}=await supabaseAdmin().from('resource_upload_sessions').select('*')
+  const {data,error}=await dbAdmin().from('resource_upload_sessions').select('*')
     .eq('id',id).eq('owner_member_id',admin.admin_users.id).maybeSingle();
   if(error)throw error;
   return data;
 }
 async function finish(s:any,admin:any){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const branded=TRANSCRIPT_BRANDING_ENABLED&&s.type==='transcript'&&Number(s.file_size_bytes)<=TRANSCRIPT_BRANDING_MAX_INLINE_BYTES;
   const finalKey=branded?s.storage_key.replace(/\.pdf$/i,'-cbc.pdf'):s.storage_key;
 
@@ -134,7 +134,7 @@ export async function POST(req:Request){
   try{
     const admin=await authorized();if(!admin)return reply('Forbidden',403);
     const action=new URL(req.url).searchParams.get('action')||'create';
-    const sb=supabaseAdmin();
+    const sb=dbAdmin();
     if(action==='create'){
       // R2 also aborts uncompleted multipart uploads after seven days.
       // Sweep a bounded number of expired CBC sessions on normal upload traffic.
@@ -215,7 +215,7 @@ export async function PUT(req:Request){
     const part=await (await bucket()).resumeMultipartUpload(s.storage_key,s.r2_upload_id)
       .uploadPart(partNumber,bytes);
     const parts={...(s.parts||{}),[String(partNumber)]:part.etag};
-    const {error}=await supabaseAdmin().from('resource_upload_sessions').update({parts})
+    const {error}=await dbAdmin().from('resource_upload_sessions').update({parts})
       .eq('id',s.id).eq('status','pending');
     if(error)throw error;
     return NextResponse.json({partNumber,etag:part.etag});
@@ -231,7 +231,7 @@ export async function GET(req:Request){
     const id=new URL(req.url).searchParams.get('id');
     if(!id)return NextResponse.json({partBytes:PART_BYTES,maxBytes:maxPdfBytes()});
     const s=await session(req,admin);if(!s)return reply('Upload session not found',404);
-    const {data:resource}=s.resource_id?await supabaseAdmin().from('resources')
+    const {data:resource}=s.resource_id?await dbAdmin().from('resources')
       .select('*,courses(name,slug)').eq('id',s.resource_id).maybeSingle():{data:null};
     return NextResponse.json({id:s.id,status:s.status,parts:s.parts,resource,
       file_size_bytes:s.file_size_bytes,original_filename:s.original_filename,
@@ -247,7 +247,7 @@ export async function DELETE(req:Request){
     if(s.status==='pending'){
       await (await bucket()).resumeMultipartUpload(s.storage_key,s.r2_upload_id).abort().catch(()=>undefined);
     }
-    await supabaseAdmin().from('resource_upload_sessions').update({status:'aborted'}).eq('id',s.id);
+    await dbAdmin().from('resource_upload_sessions').update({status:'aborted'}).eq('id',s.id);
     return NextResponse.json({ok:true});
   }catch(e:any){console.error('CBC multipart DELETE',e);return reply('تعذر إلغاء الرفع',500);}
 }

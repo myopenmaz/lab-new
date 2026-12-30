@@ -1,6 +1,6 @@
-import type {supabaseAdmin} from './supabase';
+import type {dbAdmin} from './db';
 
-type Database=ReturnType<typeof supabaseAdmin>;
+type Database=ReturnType<typeof dbAdmin>;
 type Failure={ok:false;status:number;error:string};
 type Success={ok:true};
 

@@ -22,21 +22,22 @@ test('LAB catalog adapter requires the exact 61-course identity and a closed 67-
   assert.throws(()=>validateAcademicCatalog(rows,swapped,versionId,approved),/missing_relationship|unexpected_relationship|duplicate_relationship/);
 });
 
-test('academic progress migration fixes row ownership and exposes only a service-role atomic RPC',()=>{
-  const sql=readFileSync(new URL('../supabase/migrations/20261030170000_academic_progress_atomic_rls.sql',import.meta.url),'utf8');
-  assert.match(sql,/s\.id=student_course_state\.student_id/);
-  assert.match(sql,/SECURITY INVOKER/);
-  assert.match(sql,/p_expected_revision/);
-  assert.match(sql,/pg_advisory_xact_lock/);
-  assert.match(sql,/REVOKE ALL ON FUNCTION[\s\S]+FROM PUBLIC,anon,authenticated/);
-  assert.match(sql,/GRANT EXECUTE ON FUNCTION[\s\S]+TO service_role/);
+test('academic progress uses an atomic server-side D1 RPC scoped to the student session',()=>{
+  const db=readFileSync(new URL('../lib/db.ts',import.meta.url),'utf8');
+  const schema=readFileSync(new URL('../d1/schema.sql',import.meta.url),'utf8');
+  assert.match(db,/cbc_save_academic_progress/);
+  assert.match(db,/ON CONFLICT\(student_id\) DO NOTHING/);
+  assert.match(db,/WHERE id = \? AND active = 1/);
+  assert.match(db,/student_course_state/);
+  assert.match(schema,/CREATE TABLE IF NOT EXISTS student_course_state/);
+  assert.match(schema,/CREATE TABLE IF NOT EXISTS student_curriculum_enrollments/);
 });
 
 test('academic progress conflicts use a non-retryable database error',()=>{
-  const sql=readFileSync(new URL('../supabase/migrations/20261030180000_academic_progress_nonretryable_conflicts.sql',import.meta.url),'utf8');
-  assert.match(sql,/academic_revision_conflict[\s\S]+ERRCODE='P0001'/);
-  assert.match(sql,/curriculum_version_conflict[\s\S]+ERRCODE='P0001'/);
-  assert.doesNotMatch(sql,/ERRCODE='40001'/);
+  const db=readFileSync(new URL('../lib/db.ts',import.meta.url),'utf8');
+  assert.match(db,/academic_revision_conflict/);
+  assert.match(db,/curriculum_version_conflict/);
+  assert.match(db,/rpcError\('P0001'/);
 });
 
 test('curriculum UI keeps all three states visible and the API never accepts a student id',()=>{

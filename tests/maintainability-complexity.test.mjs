@@ -36,9 +36,9 @@ test('lib/site.ts exists (site settings)', () => {
   assert.match(src, /defaultSiteSettings/, 'site.ts must define defaultSiteSettings');
 });
 
-test('lib/lab-boundary.ts exists (fail-closed Supabase URL validation)', () => {
+test('lib/lab-boundary.ts exists (fail-closed LAB environment validation)', () => {
   const src = read('lib/lab-boundary.ts');
   assert.match(src, /Fail-closed/, 'lab-boundary.ts must document fail-closed behavior');
-  assert.match(src, /assertLabSupabaseUrl/, 'lab-boundary.ts must export assertLabSupabaseUrl');
+  assert.match(src, /assertLabEnvironment/, 'lab-boundary.ts must export assertLabEnvironment');
   assert.match(src, /throw new Error/, 'lab-boundary.ts must fail closed by throwing on invalid input');
 });

@@ -75,12 +75,12 @@ test('r2: createR2ObjectKey includes type segment', async () => {
 
 test('r2: createR2ObjectKey ends with uuid.pdf', async () => {
   const r2 = read('lib/r2.ts');
-  assert.match(r2, /crypto\.randomUUID\(\)\.pdf/);
+  assert.match(r2, /crypto\.randomUUID\(\)\}\.pdf/);
 });
 
 test('r2: full key format matches resources/year/month/courseId/type/uuid.pdf', async () => {
   const r2 = read('lib/r2.ts');
-  assert.match(r2, /resources\$\{now\.getUTCFullYear\(\)\}\$\{\/.*padStart.*\}\$\{courseId\}\$\{\/.*\}\$\{type\}\$\{\/.*\}crypto\.randomUUID\(\)\.pdf/);
+  assert.match(r2, /resources\/\$\{now\.getUTCFullYear\(\)\}\/.*\$\{courseId\}\/.*\$\{type\}\/.*crypto\.randomUUID\(\)\}\.pdf/);
 });
 
 test('r2: wrangler.jsonc exists', async () => {
@@ -118,7 +118,7 @@ test('r2: bucket name value is cbc-lab-files', async () => {
 
 test('r2: upload route imports lib/r2', async () => {
   const upload = read('app/api/resources/upload/route.ts');
-  assert.match(upload, /from ['"]\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
+  assert.match(upload, /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
 });
 
 test('r2: upload route uses createR2ObjectKey', async () => {
@@ -138,7 +138,7 @@ test('r2: upload route uses deleteR2Object on error cleanup', async () => {
 
 test('r2: multipart route imports lib/r2', async () => {
   const multipart = read('app/api/resources/multipart/route.ts');
-  assert.match(multipart, /from ['"]\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
+  assert.match(multipart, /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
 });
 
 test('r2: multipart route uses headR2Object', async () => {
@@ -163,7 +163,7 @@ test('r2: multipart route uses putR2Object', async () => {
 
 test('r2: replace route imports lib/r2', async () => {
   const replace = read('app/api/admin/resources/[id]/replace/route.ts');
-  assert.match(replace, /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
+  assert.match(replace, /from ['"](?:\.\.\/){6}lib\/r2['"]/);
 });
 
 test('r2: replace route uses createR2ObjectKey', async () => {
@@ -183,7 +183,7 @@ test('r2: replace route uses deleteR2Object', async () => {
 
 test('r2: download route imports lib/r2', async () => {
   const download = read('app/api/resources/[id]/download/route.ts');
-  assert.match(download, /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
+  assert.match(download, /from ['"]\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/lib\/r2['"]/);
 });
 
 test('r2: download route uses getR2Object', async () => {
@@ -254,9 +254,9 @@ test('r2: upload session table resource_upload_sessions referenced', async () =>
   assert.match(multipart, /resource_upload_sessions/);
 });
 
-test('r2: session expiry is 24 hours in migrations', async () => {
-  const mig = read('supabase/migrations/20260927114629_cbc_resumable_upload_sessions.sql');
-  assert.match(mig, /interval '24 hours'/);
+test('r2: session expiry is 24 hours in D1 schema', async () => {
+  const schema = read('d1/schema.sql');
+  assert.match(schema, /expires_at TEXT NOT NULL DEFAULT \(strftime\('%Y-%m-%dT%H:%M:%fZ','now','\+24 hours'\)\)/);
 });
 
 test('r2: multipart GET returns partBytes and maxBytes', async () => {
@@ -274,7 +274,7 @@ test('r2: range request support in lib/pdf-range.ts', async () => {
 
 test('r2: parsePdfRange handles bytes=start-end', async () => {
   const range = read('lib/pdf-range.ts');
-  assert.match(range, /bytes=(\d*)-(\d*)/);
+  assert.match(range, /\/\^bytes=\(\\d\*\)-\(\\d\*\)\$\/i/);
 });
 
 test('r2: download route reads object body via object.body', async () => {
@@ -305,14 +305,14 @@ test('r2: headR2Object returns null when object missing', async () => {
 
 test('r2: headR2Object returns size contentType etag', async () => {
   const r2 = read('lib/r2.ts');
-  assert.match(r2, /size:Number\(o\.size\|0\)/);
+  assert.match(r2, /size:Number\(o\.size\|\|0\)/);
   assert.match(r2, /contentType/);
   assert.match(r2, /etag/);
 });
 
 test('r2: getR2Object accepts optional range parameter', async () => {
   const r2 = read('lib/r2.ts');
-  assert.match(r2, /range\?\.\{offset:number;length:number\}/);
+  assert.match(r2, /range\?:\{offset:number;length:number\}/);
 });
 
 test('r2: putR2Object sets httpMetadata contentType', async () => {
@@ -403,7 +403,7 @@ test('r2: multipart finish inserts resource with finalKey storage_key', async ()
 
 test('r2: createR2ObjectKey output matches expected regex shape', async () => {
   const r2 = read('lib/r2.ts');
-  assert.match(r2, /resources\/\$\{now\.getUTCFullYear\(\)\}\/.*\$\{courseId\}\/.*\$\{type\}\/.*crypto\.randomUUID\(\)\.pdf/);
+  assert.match(r2, /resources\/\$\{now\.getUTCFullYear\(\)\}\/.*\$\{courseId\}\/.*\$\{type\}\/.*crypto\.randomUUID\(\)\}\.pdf/);
 });
 
 test('r2: wrangler.jsonc declares exactly one R2 bucket binding', async () => {

@@ -1,6 +1,5 @@
 import {NextResponse} from 'next/server';
-import {createUserClient} from '../../../../lib/supabase-server';
-import {ensureStudentForAuthUser,logStudentActivity} from '../../../../lib/student-auth';
+import {createStudentAccount,startStudentSession,logStudentActivity} from '../../../../lib/student-auth';
 import {clientIp,consumeRateLimit} from '../../../../lib/security-rate-limit';
 
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,28 +23,20 @@ export async function POST(req:Request){
     const retryAfter=Math.max(ipLimit.retryAfter,emailLimit.retryAfter,60);
     return NextResponse.json({error:'محاولات إنشاء حساب كثيرة. حاول لاحقًا.'},{status:429,headers:{'Retry-After':String(retryAfter),'Cache-Control':'no-store'}});
   }
-  const client=await createUserClient();
-  const {data,error}=await client.auth.signUp({email,password,options:{data:{full_name:name,name}}});
-  if(error){
-    const status=error.status===422?409:400;
-    const message=status===409?'تعذر إنشاء الحساب بهذا البريد. جرّب تسجيل الدخول إذا كان لديك حساب.':'تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.';
-    return NextResponse.json({error:message},{status,headers:{'Cache-Control':'no-store'}});
-  }
-  if(!data.user)return NextResponse.json({error:'تعذر إنشاء الحساب الآن.'},{status:500,headers:{'Cache-Control':'no-store'}});
-  if(!data.session){
-    return NextResponse.json({ok:true,requiresEmailConfirmation:true},{headers:{'Cache-Control':'no-store'}});
+  const {student,error}=await createStudentAccount({email,name,password});
+  if(error||!student){
+    const duplicate=error?.code==='23505';
+    return NextResponse.json(
+      {error:duplicate?'تعذر إنشاء الحساب بهذا البريد. جرّب تسجيل الدخول إذا كان لديك حساب.':'تعذر إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.'},
+      {status:duplicate?409:400,headers:{'Cache-Control':'no-store'}}
+    );
   }
   try{
-    const ensured=await ensureStudentForAuthUser(data.user);
-    if(ensured.disabled){
-      await client.auth.signOut();
-      return NextResponse.json({error:'هذا الحساب موقوف. تواصل مع فريق Code Blue.'},{status:403,headers:{'Cache-Control':'no-store'}});
-    }
-    await logStudentActivity(ensured.student.id,'signup');
+    await startStudentSession(student.id);
+    await logStudentActivity(student.id,'signup');
     return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
   }catch(error){
-    console.error('Student signup provisioning failed',error);
-    await client.auth.signOut();
-    return NextResponse.json({error:'تم إنشاء بيانات الدخول لكن تعذر تجهيز حساب الطالب. حاول تسجيل الدخول.'},{status:500,headers:{'Cache-Control':'no-store'}});
+    console.error('Student signup session failed',error);
+    return NextResponse.json({error:'تم إنشاء الحساب لكن تعذر تسجيل الدخول تلقائيًا. جرّب تسجيل الدخول.'},{status:500,headers:{'Cache-Control':'no-store'}});
   }
 }

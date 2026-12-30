@@ -1,14 +1,14 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin} from '../../../lib/auth';
 import {currentStudent} from '../../../lib/student-auth';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import {consumeRateLimit} from '../../../lib/security-rate-limit';
 
 export const dynamic='force-dynamic';
 
 export async function POST(){
   const now=new Date().toISOString();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
 
   const admin=await currentAdmin();
   if(admin?.admin_users){

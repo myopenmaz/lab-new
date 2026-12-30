@@ -1,4 +1,4 @@
-import {supabaseAdmin} from './supabase';
+import {dbAdmin} from './db';
 import {eligibility,type StudyStatus} from './course-navigator';
 
 type AnyRow=Record<string,any>;
@@ -45,7 +45,7 @@ function globalScore(r:AnyRow,s:Stats){
 }
 
 export async function recommendationBundle(studentId:string){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const resourcesR=await sb.from('resources')
     .select('id,course_id,chapter,type,original_filename,contributor_name,created_at,download_count,courses(name,slug,published,archived_at)')
     .eq('published',true).is('archived_at',null).order('created_at',{ascending:false}).limit(120);
@@ -67,7 +67,7 @@ export async function recommendationBundle(studentId:string){
   for(const x of allFavsR.data||[]){const s=stats.get(x.resource_id)||{sum:0,count:0,favorites:0};s.favorites++;stats.set(x.resource_id,s)}
 
   const byId=new Map(resources.map((r:any)=>[r.id,r]));
-  const followed=new Set((followsR.data||[]).map((x:any)=>x.course_id));
+  const followed=new Set<string>(((followsR.data||[]) as any[]).map((x:any)=>String(x.course_id)));
   const eligibleCourses=new Set<string>();
   try{
     const {data:enrollment}=await sb.from('student_curriculum_enrollments').select('version_id').eq('student_id',studentId).maybeSingle();
@@ -147,7 +147,7 @@ export async function recommendationBundle(studentId:string){
 }
 
 export async function similarResources(resourceId:string,limit=4){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:current}=await sb.from('resources')
     .select('id,course_id,chapter,type').eq('id',resourceId).eq('published',true).is('archived_at',null).maybeSingle();
   if(!current)return [];

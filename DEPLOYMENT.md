@@ -1,15 +1,17 @@
-# CBC LAB ONLY — Deployment is disabled until verification
+# CBC LAB deployment (Worker `lab-new`)
 
-This Lab bundle was derived from CBC Production source; it contains no production secrets or production data.
+This Lab bundle contains no production secrets or production data. Never point it at production resources.
 
-## Configuration
-1. Restore or create a dedicated Supabase Lab project; apply SQL migrations only to Lab. Do not import auth.users, admin_sessions, tokens, passwords or activity logs.
-2. Set CBC_LAB_SUPABASE_REF, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in wrangler.jsonc to the Lab project values; URL must match the ref exactly.
-3. Set SUPABASE_SECRET_KEY in Lab Cloudflare secret store only.
-4. Create Cloudflare R2 bucket cbc-lab-files in the Lab account. Use only authorized test files.
-5. Supply the three JPEG assets through an authorized binary Git upload; the font needs separate licensed restoration.
-6. Run npm ci, npm run lab:check, npm test and npm run cf:build. Before deployment CLOUDFLARE_ACCOUNT_ID MUST equal the Lab account ID.
-7. Deployment is guarded by a strict fail-closed preflight. No automatic production GitHub deploy workflow is included.
-8. Verify Lab RLS, auth, role flows, resource bindings and /api/health.
+## Stack
+- Cloudflare Worker `lab-new`, LAB account `ea606c8df99a64c9e4cecd5f9a5dc021`, URL https://lab-new.giyut461.workers.dev
+- D1 database `cbc-lab-db` (binding `DB`), schema `d1/schema.sql`, seed `d1/seed.sql`
+- R2 bucket `cbc-lab-files` (binding `CBC_FILES`)
 
-Never point Lab to Production Supabase or Production R2.
+## Configuration and deploy
+1. Keep `wrangler.jsonc` as checked in: `CBC_ENV=lab`, D1 binding `DB`, R2 binding `CBC_FILES`. No keys or database URLs belong in vars; the preflight fails closed if they appear.
+2. Apply schema and seed to the Lab D1 database only. Do not import production rows, credentials, session data or PDFs.
+3. Run `npm ci`, `npm run lab:check`, `npm test`, `npm run typecheck` and `npm run cf:build`.
+4. Deploy with `npm run cf:deploy`; it runs the strict fail-closed preflight first, and `CLOUDFLARE_ACCOUNT_ID`, when set, must equal the LAB account ID. No automatic production deploy workflow exists or may be added.
+5. Verify `/api/health` (expects `{status,service,checks:{r2,d1},timestamp}`, 200/503), auth flows and role boundaries using synthetic accounts only. Live verification of the current deployment is pending.
+
+No runtime API secrets are required: storage and database access come from the D1/R2 bindings and auth state lives in D1. Never store secret values in source, `wrangler.jsonc`, `.env`, logs, chat or client bundles.

@@ -6,7 +6,7 @@ import ResourceCard from '../../../components/ResourceCard';
 import Icon from '../../../components/Icon';
 import {RESOURCE_TYPE_LABELS} from '../../../lib/constants';
 import {requireStudent,unreadNotifications} from '../../../lib/student-page';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import {logStudentActivity} from '../../../lib/student-auth';
 import {similarResources} from '../../../lib/recommendations';
 import ReportProblem from '../../../components/ReportProblem';
@@ -17,7 +17,7 @@ export const dynamic='force-dynamic';
 export default async function ResourcePage({params}:{params:Promise<{id:string}>}){
   const {id}=await params;
   const s=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const [unread,rR]=await Promise.all([
     unreadNotifications(s.student.id),
     sb.from('resources').select('*,courses(name,slug,published,archived_at)').eq('id',id).eq('published',true).is('archived_at',null).maybeSingle()

@@ -10,9 +10,7 @@
   "main": "vinext/server/app-router-entry",
   "preview_urls": false,
   "vars": {
-    "CBC_ENV": "lab",
-    "CBC_LAB_SUPABASE_REF": "cmdqjkgsiyjyrijxhiiw",
-    "SUPABASE_URL": "https://cmdqjkgsiyjyrijxhiiw.supabase.co"
+    "CBC_ENV": "lab"
   },
   "assets": {
     "not_found_handling": "none"

@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const ROOT = '/storage/emulated/0/cbc/main/cbc-lab-test-main';
+const ROOT = new URL('..', import.meta.url);
 
 function read(rel) {
-  return readFileSync(new URL(rel, `file://${ROOT}/`), 'utf8');
+  return readFileSync(new URL(rel, ROOT), 'utf8');
 }
 
 function exists(rel) {
   try {
-    readFileSync(new URL(rel, `file://${ROOT}/`), 'utf8');
+    readFileSync(new URL(rel, ROOT), 'utf8');
     return true;
   } catch {
     return false;
@@ -109,8 +109,9 @@ test('auth-comprehensive: team session validation flow via currentAdmin', () => 
 
 test('auth-comprehensive: student session validation flow via currentStudent', () => {
   const sa = read('lib/student-auth.ts');
-  assert.ok(/createUserClient\(\)/.test(sa));
-  assert.ok(/auth\.getUser\(\)/.test(sa));
+  assert.ok(/student_sessions/.test(sa));
+  assert.ok(/cookies\(\)/.test(sa));
+  assert.ok(/tokenHash\(token\)/.test(sa));
 });
 
 const AUTH_GATED_ROUTES = [
@@ -171,8 +172,7 @@ const LIB_FILES = [
   'lib/r2.ts',
   'lib/lab-boundary.ts',
   'lib/password.ts',
-  'lib/supabase.ts',
-  'lib/supabase-server.ts',
+  'lib/db.ts',
   'lib/team-access.ts',
   'lib/student-access.ts',
   'lib/site.ts',
@@ -191,10 +191,9 @@ const LIB_EXPORTS = {
   'lib/notifications.ts': ['notifyCourseFollowers'],
   'lib/security-rate-limit.ts': ['consumeRateLimit', 'clientIp'],
   'lib/r2.ts': ['createR2ObjectKey', 'putR2Object', 'headR2Object', 'getR2Object', 'deleteR2Object'],
-  'lib/lab-boundary.ts': ['assertLabSupabaseUrl'],
+  'lib/lab-boundary.ts': ['assertLabEnvironment'],
+  'lib/db.ts': ['dbAdmin', 'healthCheckD1'],
   'lib/password.ts': ['hashPassword', 'verifyPassword'],
-  'lib/supabase.ts': ['supabaseAdmin'],
-  'lib/supabase-server.ts': ['createUserClient'],
   'lib/team-access.ts': ['canPreviewTeamPdf'],
   'lib/student-access.ts': ['publishedResource', 'publishedCourse'],
   'lib/site.ts': ['getSiteSettings'],

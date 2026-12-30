@@ -5,7 +5,7 @@ import ResourceCard from '../../components/ResourceCard';
 import StudentSocialLinks from '../../components/StudentSocialLinks';
 import Icon from '../../components/Icon';
 import {requireStudent,unreadNotifications} from '../../lib/student-page';
-import {supabaseAdmin} from '../../lib/supabase';
+import {dbAdmin} from '../../lib/db';
 import {getSiteSettings} from '../../lib/site';
 import {recommendationBundle} from '../../lib/recommendations';
 
@@ -13,7 +13,7 @@ export const dynamic='force-dynamic';
 
 export default async function LibraryPage(){
   const session=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const [settings,unread,coursesResult,latestResult,followResult,savedResult,recs]=await Promise.all([
     getSiteSettings(),
     unreadNotifications(session.student.id),

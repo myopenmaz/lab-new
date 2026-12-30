@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { currentAdmin } from '../../../../lib/auth';
-import { supabaseAdmin } from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import {consumeRateLimit} from '../../../../lib/security-rate-limit';
 
 export async function POST(req:Request){
@@ -23,7 +23,7 @@ export async function POST(req:Request){
     if(serialized.length<=3000)details=JSON.parse(serialized);
   }catch{}
 
-  const {error}=await supabaseAdmin().from('activity_logs').insert({
+  const {error}=await dbAdmin().from('activity_logs').insert({
     actor_user_id:actor.id,
     actor_username:actor.username,
     actor_name:actor.display_name||actor.username,

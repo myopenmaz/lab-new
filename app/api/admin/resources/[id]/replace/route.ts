@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,can} from '../../../../../../lib/auth';
-import {supabaseAdmin} from '../../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../../lib/db';
 import {createR2ObjectKey,putR2Object,deleteR2Object} from '../../../../../../lib/r2';
 import {addCodeBlueTranscriptPages} from '../../../../../../lib/pdf-brand';
 
@@ -13,7 +13,7 @@ export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
  const form=await req.formData(),file=form.get('file');
  if(!(file instanceof File)||!file.name.toLowerCase().endsWith('.pdf')||file.size<=0||file.size>MAX_PDF_BYTES)return NextResponse.json({error:'اختر ملف PDF صالحًا لا يتجاوز 50 MB'},{status:400});
  const magic=new Uint8Array(await file.slice(0,5).arrayBuffer());if(String.fromCharCode(...magic)!=='%PDF-')return NextResponse.json({error:'الملف ليس PDF صالحًا'},{status:400});
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  const {data:resource}=await sb.from('resources').select('id,course_id,type,chapter,contributor_name,storage_key,published,archived_at,courses!inner(name)').eq('id',id).is('deleting_at',null).maybeSingle();
  if(!resource||resource.archived_at)return NextResponse.json({error:'Resource not found'},{status:404});
  const course=Array.isArray(resource.courses)?resource.courses[0]:resource.courses;

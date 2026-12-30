@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,can} from '../../../../../lib/auth';
-import {supabaseAdmin} from '../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../lib/db';
 import {RESOURCE_TYPES} from '../../../../../lib/constants';
 import {deleteR2Object} from '../../../../../lib/r2';
 import {deleteResourceWithObject} from '../../../../../lib/resource-deletion';
@@ -10,7 +10,7 @@ export async function POST(req:Request){
  const b=await req.json().catch(()=>({})),action=String(b.action||''),ids=Array.isArray(b.ids)?[...new Set(b.ids.map(String).filter(Boolean))] as string[]:[];
  if(!ids.length)return NextResponse.json({error:'No files selected'},{status:400});
  if(ids.length>200)return NextResponse.json({error:'Maximum 200 files per action'},{status:400});
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  if(action==='delete'){
   if(!can(a,'delete_resources'))return NextResponse.json({error:'Forbidden'},{status:403});
   if(!validDeleteCode(b.confirm))return NextResponse.json({error:'رمز تأكيد الحذف غير صحيح'},{status:400});

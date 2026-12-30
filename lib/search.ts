@@ -1,4 +1,4 @@
-import {supabaseAdmin} from './supabase';
+import {dbAdmin} from './db';
 import {RESOURCE_TYPES,RESOURCE_TYPE_LABELS} from './constants';
 
 export type SearchFilters={course?:string;type?:string;creator?:string;topic?:string;year?:string};
@@ -11,10 +11,10 @@ export function normalizeSearchQuery(q:string){
 }
 function courseOf(row:any){return Array.isArray(row.courses)?row.courses[0]:row.courses}
 
-export async function getSearchSuggestions(query:string,limit=8,client?:ReturnType<typeof supabaseAdmin>):Promise<SmartSuggestion[]>{
+export async function getSearchSuggestions(query:string,limit=8,client?:ReturnType<typeof dbAdmin>):Promise<SmartSuggestion[]>{
  const q=normalizeSearchQuery(query);
  if(q.length<2)return [];
- const sb=client||supabaseAdmin();
+ const sb=client||dbAdmin();
  const {data,error}=await sb.rpc('cbc_search_suggestions',{p_query:q,p_limit:Math.min(Math.max(limit,1),20)});
  if(error){
   console.error('CBC smart suggestions failed',{code:error.code,message:error.message});
@@ -29,14 +29,14 @@ export async function getSearchSuggestions(query:string,limit=8,client?:ReturnTy
  })).filter((x:any)=>uuid.test(x.result_id)&&['course','topic','material','creator'].includes(x.result_type));
 }
 
-// The UI consumes this adapter's result shape. Search stays PostgreSQL-backed and
-// augments exact ILIKE matching with pg_trgm suggestions for small typing mistakes.
-export async function searchCBC(query:string,filters:SearchFilters={},client?:ReturnType<typeof supabaseAdmin>){
+// The UI consumes this adapter's result shape. Search runs on Cloudflare D1 and
+// augments exact ILIKE matching with fuzzy suggestions for small typing mistakes.
+export async function searchCBC(query:string,filters:SearchFilters={},client?:ReturnType<typeof dbAdmin>){
  const q=normalizeSearchQuery(query);
  const term=`%${q}%`,type=RESOURCE_TYPES.includes(filters.type as any)?filters.type:'',course=uuid.test(filters.course||'')?filters.course:'',creator=uuid.test(filters.creator||'')?filters.creator:'',topic=normalizeSearchQuery(filters.topic||''),year=/^20\d\d$/.test(filters.year||'')?filters.year:'';
  if(!q&&!type&&!course&&!creator&&!topic&&!year)return {courses:[],topics:[],materials:[],creators:[],fuzzy:false};
 
- const sb=client||supabaseAdmin();
+ const sb=client||dbAdmin();
  let coursesQuery=sb.from('courses').select('id,name,slug,short_description,icon_key,published,archived_at').eq('published',true).is('archived_at',null).limit(30);
  let topicsQuery=sb.from('course_topics').select('id,name,course_id,courses!inner(name,slug,published,archived_at)').eq('active',true).limit(30);
  let materialsQuery=sb.from('resources').select('id,course_id,type,chapter,original_filename,contributor_name,contributor_member_id,created_at,courses!inner(name,slug,published,archived_at)').eq('published',true).is('archived_at',null).eq('courses.published',true).is('courses.archived_at',null).order('created_at',{ascending:false}).limit(75);

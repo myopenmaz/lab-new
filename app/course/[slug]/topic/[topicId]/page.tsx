@@ -5,7 +5,7 @@ import ResourceCard from '../../../../../components/ResourceCard';
 import Icon from '../../../../../components/Icon';
 import {RESOURCE_TYPE_LABELS} from '../../../../../lib/constants';
 import {requireStudent,unreadNotifications} from '../../../../../lib/student-page';
-import {supabaseAdmin} from '../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../lib/db';
 
 export const dynamic='force-dynamic';
 const types=['all','summary','transcript','questions','slides','notes','references'];
@@ -15,7 +15,7 @@ export default async function TopicPage({params,searchParams}:{params:Promise<{s
   const {type:requested}=await searchParams;
   const type=types.includes(String(requested))?String(requested):'all';
   const session=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:course}=await sb.from('courses').select('*').eq('slug',slug).eq('published',true).is('archived_at',null).maybeSingle();
   if(!course)return notFound();
   let topic:any=null;

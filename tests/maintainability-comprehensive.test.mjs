@@ -48,10 +48,10 @@ test('Maintainability — lib/site.ts (site settings)', async (t) => {
   await t.test('site.ts defines maintenance_mode', async (t) => { assert.ok(/maintenance_mode/.test(s)); });
 });
 
-test('Maintainability — lib/lab-boundary.ts (fail-closed Supabase URL validation)', async (t) => {
+test('Maintainability — lib/lab-boundary.ts (fail-closed LAB environment validation)', async (t) => {
   await t.test('lib/lab-boundary.ts exists', async (t) => { assert.ok(fileExists('lib/lab-boundary.ts')); });
   const b = read('lib/lab-boundary.ts');
-  await t.test('lab-boundary.ts validates Supabase URL', async (t) => { assert.ok(/supabase|url|URL|hostname/.test(b)); });
+  await t.test('lab-boundary.ts validates CBC_ENV', async (t) => { assert.ok(/CBC_ENV/.test(b)); });
   await t.test('lab-boundary.ts is fail-closed', async (t) => { assert.ok(/throw|reject|false|null/.test(b)); });
 });
 
@@ -110,7 +110,7 @@ test('Maintainability — auth and roles content', async (t) => {
 });
 
 test('Maintainability — additional lib modules exist', async (t) => {
-  const extra = ['supabase.ts', 'supabase-server.ts', 'security-rate-limit.ts', 'student-access.ts', 'r2.ts', 'recommendations.ts', 'schedule-suggestions.ts', 'gazette-parser.ts', 'client-multipart-upload.ts', 'pdf-brand.ts', 'pdf-range.ts', 'pdf-brand-assets.ts', 'pdf-latin-font.ts', 'team-access.ts'];
+  const extra = ['db.ts', 'security-rate-limit.ts', 'student-access.ts', 'r2.ts', 'recommendations.ts', 'schedule-suggestions.ts', 'gazette-parser.ts', 'client-multipart-upload.ts', 'pdf-brand.ts', 'pdf-range.ts', 'pdf-brand-assets.ts', 'pdf-latin-font.ts', 'team-access.ts'];
   for (const f of extra) {
     await t.test(`lib/${f} exists`, async (t) => { assert.ok(fileExists(`lib/${f}`)); });
   }

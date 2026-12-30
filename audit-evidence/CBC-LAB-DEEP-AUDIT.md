@@ -1,5 +1,9 @@
 # CBC LAB deep audit — 2026-10-31
 
+> **ARCHIVED — historical evidence for the retired Supabase/Postgres LAB stack
+> (pre-D1/R2 migration).** Account, Worker, project and URL identifiers below
+> are retired and must not be used. Current stack and status: `../LAB-STATE.md`.
+
 Baseline: LAB GitHub main `7c1f687d6094b153bb8ee77fb68c717ab73065f3`,
 Worker version `fa05cbdd-1de1-4b7b-91a6-5654fb34aa9c`, account
 `ba1f2def30a7a66874fe4fd977275d7f`, Supabase `cmdqjkgsiyjyrijxhiiw`, R2

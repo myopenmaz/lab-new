@@ -1,4 +1,4 @@
-import { supabaseAdmin } from './supabase';
+import {dbAdmin} from './db';
 export const defaultSiteSettings={
   site_name:'Code Blue Library', hero_title:'كل ملفاتك الدراسية في مكان واحد',
   hero_subtitle:'ملخصات، تفريغات، أسئلة، شرائح، ملاحظات ومراجع مرتبة حسب المادة.',
@@ -7,7 +7,7 @@ export const defaultSiteSettings={
 };
 export async function getSiteSettings(){
   try{
-    const {data}=await supabaseAdmin().from('app_settings').select('key,value').like('key','site:%');
+    const {data}=await dbAdmin().from('app_settings').select('key,value').like('key','site:%');
     const out:any={...defaultSiteSettings};
     for(const row of data||[]){const k=String(row.key).replace(/^site:/,''); if(k in out) out[k]=k==='maintenance_mode'?row.value==='true':row.value;}
     return out;

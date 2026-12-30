@@ -7,7 +7,7 @@ import MyCourseToggle from '../../components/MyCourseToggle';
 import Icon from '../../components/Icon';
 import AcademicCurriculumMap from '../../components/AcademicCurriculumMap';
 import {requireStudent,unreadNotifications} from '../../lib/student-page';
-import {supabaseAdmin} from '../../lib/supabase';
+import {dbAdmin} from '../../lib/db';
 import {validateAcademicCatalog} from '../../lib/academic-catalog';
 import approvedCurriculum from '../../data/aabu_nursing_curriculum_rules_2024_2025.json';
 import type {AcademicCourse} from '../../lib/academic-planner';
@@ -21,7 +21,7 @@ export default async function MyLibraryPage({searchParams}:{searchParams:Promise
   const {tab:rawTab}=await searchParams;
   const tab:Tab=rawTab==='curriculum'||rawTab==='saved'||rawTab==='notifications'?rawTab:'courses';
   const s=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
 
   const [unread,followCountR,savedCountR]=await Promise.all([
     unreadNotifications(s.student.id),

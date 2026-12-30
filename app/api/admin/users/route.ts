@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { currentAdmin, can } from '../../../../lib/auth';
 import {validDeleteCode} from '../../../../lib/delete-confirmation';
-import { supabaseAdmin } from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import { hashPassword } from '../../../../lib/password';
 import { normalizeTeamRole, permissionsForRole, ROLE_LABELS } from '../../../../lib/roles';
 
@@ -33,7 +33,7 @@ export async function POST(req:Request){
   const universityId=String(body.university_id||'').trim()||null;
   if(!displayName) return NextResponse.json({error:'Member name is required'},{status:400});
 
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const temporaryPassword=generateTemporaryPassword();
   const placeholder=`pending_${crypto.randomUUID().replace(/-/g,'').slice(0,18)}`;
   const {data:created,error}=await sb.from('admin_users').insert({
@@ -75,7 +75,7 @@ export async function PATCH(req:Request){
   const id=String(body.id||'');
   if(!id) return NextResponse.json({error:'User id is required'},{status:400});
 
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:target}=await sb.from('admin_users').select('*').eq('id',id).single();
   if(!target) return NextResponse.json({error:'User not found'},{status:404});
   if(target.role==='primary_admin') return NextResponse.json({error:'The Primary Administrator is protected'},{status:403});
@@ -122,7 +122,7 @@ export async function DELETE(req:Request){
  const admin=await currentAdmin();if(!admin||!can(admin,'manage_users'))return NextResponse.json({error:'Forbidden'},{status:403});
  const body=await req.json().catch(()=>({}));if(!validDeleteCode(body.confirm))return NextResponse.json({error:'رمز تأكيد الحذف غير صحيح'},{status:400});
  const id=String(body.id||'');if(!id)return NextResponse.json({error:'User id is required'},{status:400});
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
  const {data:target}=await sb.from('admin_users').select('id,role').eq('id',id).maybeSingle();
  if(!target)return NextResponse.json({error:'User not found'},{status:404});
  if(target.role==='primary_admin')return NextResponse.json({error:'Primary Administrator is protected'},{status:403});

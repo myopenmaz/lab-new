@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,can} from '../../../../lib/auth';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import {RESOURCE_TYPES,RESOURCE_TYPE_LABELS} from '../../../../lib/constants';
 import {createR2ObjectKey,putR2Object,deleteR2Object} from '../../../../lib/r2';
 import {notifyCourseFollowers} from '../../../../lib/notifications';
@@ -28,7 +28,7 @@ export async function POST(req:Request){
     const magic=new Uint8Array(await file.slice(0,5).arrayBuffer());
     if(String.fromCharCode(...magic)!=='%PDF-')return NextResponse.json({error:'الملف ليس PDF صالحًا'},{status:400});
 
-    const sb=supabaseAdmin();
+    const sb=dbAdmin();
     const [{data:course},{data:memberRow}]=await Promise.all([
       sb.from('courses').select('id,name').eq('id',courseId).is('archived_at',null).maybeSingle(),
       sb.from('admin_users').select('id,display_name,username').eq('id',contributorId).maybeSingle()

@@ -13,21 +13,20 @@ test('Team PDF and download routes share the Team preview authorization gate',as
  assert.match(preview,/archived_at.*null/s);
 });
 
-test('curriculum migration does not allow authenticated clients to switch curriculum versions',async()=>{
- const sql=await text('supabase/migrations/20260926083034_cbc_curriculum_2024_2025.sql');
- assert.match(sql,/GRANT SELECT,INSERT ON public\.student_curriculum_enrollments TO authenticated/);
- assert.doesNotMatch(sql,/GRANT[^;]*UPDATE[^;]*student_curriculum_enrollments/i);
- assert.doesNotMatch(sql,/CREATE POLICY enrollment_owner_update/i);
- assert.match(sql,/curriculum_versions v WHERE v\.id=version_id AND v\.active/);
+test('curriculum progress RPC never switches an existing enrollment version',async()=>{
+ const db=await text('lib/db.ts');
+ assert.match(db,/ON CONFLICT\(student_id\) DO NOTHING/);
+ assert.match(db,/curriculum_version_conflict/);
+ assert.match(db,/WHERE id = \? AND active = 1/);
 });
 
-test('student report RLS only accepts published resources in published courses',async()=>{
- const sql=await text('supabase/migrations/20260926083041_cbc_resource_reports.sql');
- assert.match(sql,/JOIN public\.courses c ON c\.id=r\.course_id/);
- assert.match(sql,/r\.published/);
- assert.match(sql,/r\.archived_at IS NULL/);
- assert.match(sql,/c\.published/);
- assert.match(sql,/c\.archived_at IS NULL/);
+test('student report creation is server-validated against published resources',async()=>{
+ const route=await text('app/api/reports/route.ts');
+ assert.match(route,/currentStudent/);
+ assert.match(route,/published/);
+ assert.match(route,/archived_at/);
+ const schema=await text('d1/schema.sql');
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS resource_reports/);
 });
 
 test('Team reports remain protected by an explicit management permission',async()=>{

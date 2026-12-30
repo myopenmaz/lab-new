@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {currentStudent} from '../../../../lib/student-auth';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import {consumeRateLimit} from '../../../../lib/security-rate-limit';
 import {getSearchSuggestions,normalizeSearchQuery} from '../../../../lib/search';
 
@@ -14,7 +14,7 @@ export async function GET(req:Request){
   const rate=await consumeRateLimit('cbc-search-suggest',[student.student.id],600,3600);
   if(!rate.allowed)return NextResponse.json({suggestions:[]},{status:429});
 
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const rows=await getSearchSuggestions(q,8,sb);
   const courseIds=rows.filter(x=>x.result_type==='course').map(x=>x.result_id);
   const topicIds=rows.filter(x=>x.result_type==='topic').map(x=>x.result_id);

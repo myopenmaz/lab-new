@@ -13,7 +13,7 @@ function loadLimiter(rpc){
  vm.runInNewContext(compiled,{exports,console:{error(){}},require(name){
   if(name==='node:crypto')return crypto;
   if(name==='node:net')return net;
-  if(name==='./supabase')return {supabaseAdmin:()=>({rpc})};
+  if(name==='./db')return {dbAdmin:()=>({rpc})};
   throw Error('unexpected dependency');
  }});
  return exports;

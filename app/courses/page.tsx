@@ -4,7 +4,7 @@ import StudentPageIntro from '../../components/StudentPageIntro';
 import CourseIcon from '../../components/CourseIcon';
 import Icon from '../../components/Icon';
 import {requireStudent,unreadNotifications} from '../../lib/student-page';
-import {supabaseAdmin} from '../../lib/supabase';
+import {dbAdmin} from '../../lib/db';
 
 export const dynamic='force-dynamic';
 const categories=[{key:'all',label:'كل المساقات'},{key:'basic',label:'أساسية'},{key:'clinical',label:'سريرية'},{key:'support',label:'مساندة'}];
@@ -14,7 +14,7 @@ export default async function CoursesPage({searchParams}:{searchParams:Promise<{
   const params=await searchParams;
   const query=String(params.q||'').trim().toLocaleLowerCase();
   const category=categories.some(item=>item.key===params.category)?params.category||'all':'all';
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const [unread,coursesResult,resourcesResult,followsResult,notificationsResult]=await Promise.all([
     unreadNotifications(session.student.id),
     sb.from('courses').select('*').eq('published',true).is('archived_at',null).order('sort_order').order('name').limit(200),

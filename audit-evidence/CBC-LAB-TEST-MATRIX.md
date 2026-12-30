@@ -1,5 +1,9 @@
 # CBC LAB test matrix — 2026-10-31
 
+> **ARCHIVED — historical evidence for the retired Supabase/Postgres LAB stack
+> (pre-D1/R2 migration).** Account, Worker, project and URL identifiers below
+> are retired and must not be used. Current stack and status: `../LAB-STATE.md`.
+
 ## Follow-up — 2026-10-31
 
 The live Worker remained `898a46b1-cd64-4d1e-8e73-08b3024f889f` during

@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {currentStudent} from '../../../lib/student-auth';
 import {currentAdmin,canPreviewTeamPdf} from '../../../lib/auth';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import {consumeRateLimit} from '../../../lib/security-rate-limit';
 
 const reasons=new Set(['pdf_unavailable','wrong_file','wrong_category','missing_pages','duplicate','incorrect_metadata','broken_page','other']);
@@ -24,7 +24,7 @@ export async function POST(req:Request){
   return NextResponse.json({error:'Invalid report fields'},{status:400});
  }
 
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
 
  if(resourceId){
   const {data:r,error:resourceError}=await sb.from('resources')

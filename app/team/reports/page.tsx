@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {currentAdmin,can} from '../../../lib/auth';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import ReportQueue from '../../../components/ReportQueue';
 import TeamWorkspaceShell from '../../../components/TeamWorkspaceShell';
 import '../materials/team-materials.css';
 export const dynamic='force-dynamic';
 export default async function TeamReports(){
  const admin=await currentAdmin();if(!admin||!can(admin,'moderate_comments'))redirect('/team');
- const sb=supabaseAdmin();const {data,error}=await sb.from('resource_reports').select('*').order('created_at',{ascending:false}).limit(200);
+ const sb=dbAdmin();const {data,error}=await sb.from('resource_reports').select('*').order('created_at',{ascending:false}).limit(200);
  if(error){console.error('CBC report queue load failed',{code:error.code,message:error.message,details:error.details,hint:error.hint});return <TeamWorkspaceShell member={admin.admin_users} active="reports"><div className="team-library" dir="rtl"><Link href="/admin">← مساحة الفريق</Link><p role="alert">تعذر تحميل البلاغات الآن. أعد المحاولة بعد قليل.</p></div></TeamWorkspaceShell>;}
  const ids=Array.from(new Set((data||[]).map(r=>r.resource_id).filter(Boolean))) as string[];
  const studentIds=Array.from(new Set((data||[]).map(r=>r.reporter_student_id).filter(Boolean))) as string[];

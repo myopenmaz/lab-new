@@ -1,11 +1,11 @@
 import {NextResponse} from 'next/server';
 import {currentStudent} from '../../../../lib/student-auth';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function readProgress(studentId:string){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:enrollment,error:enrollmentError}=await sb.from('student_curriculum_enrollments')
     .select('version_id,revision,language_track').eq('student_id',studentId).maybeSingle();
   if(enrollmentError)throw enrollmentError;
@@ -46,7 +46,7 @@ export async function POST(req:Request){
     !Number.isSafeInteger(expectedRevision)||expectedRevision<0){
     return NextResponse.json({error:'Invalid academic progress update'},{status:400});
   }
-  const {data,error}=await supabaseAdmin().rpc('cbc_save_academic_progress',{
+  const {data,error}=await dbAdmin().rpc('cbc_save_academic_progress',{
     p_student_id:session.student.id,p_version_id:versionId,p_course_id:courseId,p_status:status,
     p_language_track:languageTrack,p_update_track:updateTrack,p_expected_revision:expectedRevision
   });

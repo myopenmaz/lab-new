@@ -3,7 +3,7 @@ import ForcePasswordChange from '../../components/ForcePasswordChange';
 import AdminDashboard from '../../components/AdminDashboardClient';
 import {clientAdminAccount} from '../../lib/client-account';
 import {currentAdmin,can} from '../../lib/auth';
-import {supabaseAdmin} from '../../lib/supabase';
+import {dbAdmin} from '../../lib/db';
 import {getSiteSettings} from '../../lib/site';
 import {getPresenceSnapshot} from '../../lib/presence';
 import {teamNavigation} from '../../lib/team-navigation';
@@ -18,7 +18,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{ta
  const requested=(await searchParams).tab||'dashboard';
  const allowedTabs=teamNavigation(a.admin_users.role).filter(item=>item.href.startsWith('/admin?tab=')).map(item=>item.key);
  const tab=allowedTabs.includes(requested)?requested:'dashboard';
- const sb=supabaseAdmin();
+ const sb=dbAdmin();
 
  let courses:any[]=[],topics:any[]=[],resources:any[]=[],videos:any[]=[],members:any[]=[];
  let activityLogs:any[]=[],studentLogs:any[]=[],students:any[]=[],comments:any[]=[],training:any[]=[],stats:any[]=[],curriculumCourses:any[]=[];

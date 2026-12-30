@@ -6,14 +6,14 @@ import ResourceCard from '../../components/ResourceCard';
 import Icon from '../../components/Icon';
 import StudentPageIntro from '../../components/StudentPageIntro';
 import {requireStudent,unreadNotifications} from '../../lib/student-page';
-import {supabaseAdmin} from '../../lib/supabase';
+import {dbAdmin} from '../../lib/db';
 import {searchCBC,normalizeSearchQuery} from '../../lib/search';
 import {consumeRateLimit} from '../../lib/security-rate-limit';
 export const dynamic='force-dynamic';
 type Params={q?:string;course?:string;type?:string;topic?:string;creator?:string;year?:string};
 export default async function SearchPage({searchParams}:{searchParams:Promise<Params>}){
  const session=await requireStudent(),sp=await searchParams,q=normalizeSearchQuery(sp.q||'');
- const sb=supabaseAdmin(),unread=await unreadNotifications(session.student.id);
+ const sb=dbAdmin(),unread=await unreadNotifications(session.student.id);
  const filters={course:sp.course,type:sp.type,topic:sp.topic,creator:sp.creator,year:sp.year};
  const hasFilters=Object.values(filters).some(Boolean);let result:Awaited<ReturnType<typeof searchCBC>>={courses:[],topics:[],materials:[],creators:[],fuzzy:false};let error=false;
  if(q||hasFilters){try{const rate=await consumeRateLimit('cbc-search',[session.student.id],120,3600);if(!rate.allowed){error=true}else{result=await searchCBC(q,filters);const telemetry=await sb.from('search_events').insert({kind:'query',query:q||null,result_count:result.courses.length+result.topics.length+result.materials.length+result.creators.length,filters:Object.fromEntries(Object.entries(filters).filter(([,v])=>v))});if(telemetry.error)console.error('CBC search telemetry insert failed',{code:telemetry.error.code,message:telemetry.error.message})}}catch(e){console.error('CBC search failed',e instanceof Error?e.message:'Unknown');error=true}}
@@ -22,7 +22,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<Pa
  const count=result.courses.length+result.topics.length+result.materials.length+result.creators.length;
  return <StudentFrame student={session.student} unread={unread} active="/search" title="البحث">
   <StudentPageIntro eyebrow="اكتشف محتوى CBC" title="ابحث في المكتبة" description="المساقات والرموز والفصول والملفات والمساهمون في مكان واحد."/>
-  <div className="student-search-panel"><SearchBox compact initialQuery={q}/><SearchFilters query={q} filters={filters} courses={available||[]} creators={creators}/></div>
+  <div className="student-search-panel"><SearchBox compact initialQuery={q}/><SearchFilters query={q} filters={filters} courses={(available||[]) as any} creators={creators as any}/></div>
   {!q&&!hasFilters?<div className="empty-state"><Icon name="search" size={38}/><b>ابحث في مكتبة CBC</b><p>ابحث باسم المادة، رقمها، الفصل، الملف أو المساهم.</p></div>:error?<div className="empty-state" role="alert"><b>تعذر البحث الآن</b><p>حاول مرة أخرى بعد قليل.</p></div>:<>
   <p className="search-summary">{q?<>نتائج البحث عن <b>«{q}»</b></>:'نتائج التصفية'} · {count} نتيجة</p>
   {!!result.courses.length&&<section className="search-section"><div className="section-heading"><h2>مواد دراسية</h2><span>{result.courses.length}</span></div><div className="course-list">{result.courses.map((c:any)=><a key={c.id} href={`/api/search/visit?type=course&id=${c.id}`} className="course-row-card"><CourseIcon icon={c.icon_key}/><span><b>{c.name}</b><small>{c.short_description||'عرض المادة'}</small></span><Icon name="chevron" size={18}/></a>)}</div></section>}

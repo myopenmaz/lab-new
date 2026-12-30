@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { currentAdmin } from '../../../../lib/auth';
-import { supabaseAdmin } from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import { defaultSiteSettings, getSiteSettings } from '../../../../lib/site';
 
 export async function GET(){
@@ -20,7 +20,7 @@ export async function PATCH(req:Request){
     rows.push({key:`site:${k}`,value:k==='maintenance_mode'?String(!!body[k]):String(body[k]??'')});
   }
   if(rows.length){
-    const {error}=await supabaseAdmin().from('app_settings').upsert(rows,{onConflict:'key'});
+    const {error}=await dbAdmin().from('app_settings').upsert(rows,{onConflict:'key'});
     if(error) return NextResponse.json({error:error.message},{status:400});
   }
   return NextResponse.json({ok:true,settings:await getSiteSettings()});

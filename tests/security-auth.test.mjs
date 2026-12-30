@@ -38,10 +38,10 @@ test('PRIMARY_ADMIN_INITIAL_PASSWORD_HASH committed secret exists in lib/primary
   assert.ok(admin.includes("scrypt$"), 'secret is a scrypt password hash');
 });
 
-test('supabaseAdmin() call sites exist across server routes', async () => {
+test('dbAdmin() call sites exist across server routes', async () => {
   let sites = 0;
   for (const route of authRoutes) {
-    assert.ok(read(route).includes('supabaseAdmin()'), `${route} calls supabaseAdmin()`);
+    assert.ok(read(route).includes('dbAdmin'), `${route} uses dbAdmin`);
     sites++;
   }
   assert.equal(sites, authRoutes.length);

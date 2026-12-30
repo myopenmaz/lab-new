@@ -29,13 +29,14 @@ test('every Team content deletion enforces role and the same confirmation code o
  assert.match(users,/target\.role==='primary_admin'.*403/s);
 });
 
-test('report and search tables grant only the private server role its missing access',async()=>{
- const sql=await source('supabase/migrations/20260926103807_cbc_reporting_service_access.sql');
- assert.match(sql,/GRANT SELECT, INSERT, UPDATE ON TABLE public\.resource_reports TO service_role/);
- assert.match(sql,/GRANT SELECT, INSERT ON TABLE public\.search_events TO service_role/);
- assert.doesNotMatch(sql,/GRANT[^;]+\b(?:anon|authenticated)\b/i);
+test('report and search tables are server-only D1 tables accessed by authenticated routes',async()=>{
+ const schema=await source('d1/schema.sql');
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS resource_reports/);
+ assert.match(schema,/CREATE TABLE IF NOT EXISTS search_events/);
  const reports=await source('app/api/reports/route.ts');
+ assert.match(reports,/currentStudent\(\)/);
  assert.match(reports,/\.insert\(\{[\s\S]*?\}\)\.select\('id'\)\.single\(\)/);
+ assert.doesNotMatch(reports,/supabase/i);
 });
 
 test('R2 deletion failure leaves its database row and restores publication; success removes R2 first',async()=>{
@@ -89,31 +90,35 @@ test('R2 deletion failure leaves its database row and restores publication; succ
  }finally{console.error=oldError}
 });
 
-test('course deletion cannot cascade R2 files, and applied migration versions match files',async()=>{
- const sql=await source('supabase/migrations/20260926110317_prevent_course_file_cascade.sql');
- assert.match(sql,/ADD COLUMN IF NOT EXISTS deleting_at timestamptz/);
- assert.match(sql,/FOREIGN KEY \(course_id\) REFERENCES public\.courses\(id\) ON DELETE RESTRICT/);
+test('course deletion cannot cascade R2 files, and D1 schema covers required tables',async()=>{
+ const sql=await source('d1/schema.sql');
+ assert.match(sql,/deleting_at TEXT/);
+ assert.match(sql,/course_id TEXT NOT NULL REFERENCES courses\(id\) ON DELETE RESTRICT/);
  const courses=await source('app/api/admin/courses/route.ts');
  assert.match(courses,/if\(count\)return NextResponse\.json/);
  assert.match(courses,/\.in\('status',\['pending','finalizing'\]\)/);
  assert.match(courses,/if\(activeUploads\)return NextResponse\.json/);
  assert.match(courses,/\.in\('status',\['completed','aborted'\]\)/);
  assert.doesNotMatch(courses,/deleteR2Object/);
- const names=await readdir(new URL('../supabase/migrations/',import.meta.url));
- const applied=['20260926083030_cbc_team_uploader_metadata','20260926083034_cbc_curriculum_2024_2025','20260926083038_cbc_search_v2_events','20260926083041_cbc_resource_reports','20260926083145_cbc_post_review_hardening','20260926091334_cbc_smart_search_trgm','20260926103807_cbc_reporting_service_access'];
- for(const migration of applied)assert.ok(names.includes(`${migration}.sql`),migration);
- const searchSql=await source('supabase/migrations/20260926091334_cbc_smart_search_trgm.sql');
- assert.equal(createHash('md5').update(searchSql).digest('hex'),'fecfec860d50757456b4a38d10f6f1bb');
+ for(const table of ['curriculum_versions','curriculum_courses','course_relationships','search_events','resource_reports','resource_upload_sessions']){
+  assert.match(sql,new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`),table);
+ }
+ const search=await source('lib/search.ts');
+ assert.match(search,/getSearchSuggestions/);
+ const db=await source('lib/db.ts');
+ assert.match(db,/cbc_search_suggestions/);
 });
 
 
 test('shared private PDF.js viewer uses a same-origin worker and role-specific ranged endpoints',async()=>{
  const pkg=JSON.parse(await source('package.json'));
- assert.equal(pkg.dependencies['react-server-dom-webpack'],'19.2.6');
+ assert.equal(pkg.dependencies['react-server-dom-webpack'],'19.3.1');
  assert.equal(pkg.dependencies['@embedpdf/react-pdf-viewer'],undefined);
  assert.ok(pkg.dependencies['pdfjs-dist']);
- assert.equal(pkg.dependencies.react,'^19.2.6');
- assert.equal(pkg.dependencies['react-dom'],'^19.2.6');
+ assert.equal(pkg.dependencies.react,'19.3.1');
+ assert.equal(pkg.dependencies['react-dom'],'19.3.1');
+ assert.equal(pkg.dependencies['@supabase/supabase-js'],undefined);
+ assert.equal(pkg.dependencies['@supabase/ssr'],undefined);
 
  const viewer=await source('components/ProtectedPdfViewer.tsx');
  assert.match(viewer,/import\('pdfjs-dist'\)/);

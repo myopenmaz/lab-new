@@ -1,7 +1,7 @@
-import { supabaseAdmin } from './supabase';
+import {dbAdmin} from './db';
 
 export async function notifyCourseFollowers(courseId:string, payload:{kind?:string,title:string,body?:string,href?:string,entityType?:string,entityId?:string}){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:follows}=await sb.from('student_course_follows').select('student_id').eq('course_id',courseId);
   if(!follows?.length) return 0;
   const rows=follows.map((f:any)=>({

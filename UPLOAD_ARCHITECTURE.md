@@ -27,5 +27,5 @@ Team page to use the resumable uploader.
 The previous small-file `XMLHttpRequest.onerror` and individual `Failed to
 fetch` both mean no HTTP response reached the browser. They do not identify
 whether the failure occurred in the browser network path, Worker body parser,
-or R2. Supabase session reads succeeded during the incident, while no resource
-insert occurred. Cloudflare request logs are needed for an exact location.
+or R2. Cloudflare request logs and Worker observability are needed for an
+exact location.

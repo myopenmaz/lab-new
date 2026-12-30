@@ -24,7 +24,7 @@ test('Performance — package.json dependencies (PDF stack)', async (t) => {
   });
   await t.test('next dependency declared', async (t) => { assert.ok('next' in deps); });
   await t.test('react dependency declared', async (t) => { assert.ok('react' in deps); });
-  await t.test('supabase-js dependency declared', async (t) => { assert.ok('@supabase/supabase-js' in deps); });
+  await t.test('no Supabase dependencies declared', async (t) => { assert.ok(!('@supabase/supabase-js' in deps)); assert.ok(!('@supabase/ssr' in deps)); });
 });
 
 test('Performance — embedded PDF assets and font sizes', async (t) => {

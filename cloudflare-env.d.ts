@@ -25,9 +25,5 @@ declare module "cloudflare:workers" {
       };
     };
     CBC_ENV: string;
-    CBC_LAB_SUPABASE_REF: string;
-    SUPABASE_URL: string;
-    SUPABASE_PUBLISHABLE_KEY: string;
-    SUPABASE_SECRET_KEY?: string;
   };
 }

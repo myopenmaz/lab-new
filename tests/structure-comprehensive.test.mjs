@@ -83,8 +83,9 @@ test('CBC structure — components/ directory (~44 .tsx files)', async (t) => {
   for (const f of tsx) {
     await t.test(`components/${f} exists`, async (t) => { assert.ok(fileExists(`components/${f}`)); });
   }
-  await t.test('components/CourseNavigator.tsx exists', async (t) => { assert.ok(fileExists('components/CourseNavigator.tsx')); });
-  await t.test('components/LoginGateway.tsx exists', async (t) => { assert.ok(fileExists('components/LoginGateway.tsx')); });
+  await t.test('lib/course-navigator.ts exists', async (t) => { assert.ok(fileExists('lib/course-navigator.ts')); });
+  await t.test('components/StudentLoginGateway.tsx exists', async (t) => { assert.ok(fileExists('components/StudentLoginGateway.tsx')); });
+  await t.test('components/TeamLoginGateway.tsx exists', async (t) => { assert.ok(fileExists('components/TeamLoginGateway.tsx')); });
 });
 
 test('CBC structure — app/api/ directory (41 route.ts files)', async (t) => {
@@ -123,19 +124,17 @@ test('CBC structure — app/ directory (~22 page.tsx files)', async (t) => {
   await t.test('app/page.tsx (landing page) exists', async (t) => { assert.ok(fileExists('app/page.tsx')); });
 });
 
-test('CBC structure — supabase/migrations/ (21 migration files)', async (t) => {
-  await t.test('supabase/ directory exists', async (t) => { assert.ok(dirExists('supabase')); });
-  await t.test('supabase/migrations/ directory exists', async (t) => { assert.ok(dirExists('supabase/migrations')); });
-  const migrations = list('supabase/migrations').filter((f) => f.endsWith('.sql')).sort();
-  await t.test(`supabase/migrations/ has 21 migration files (actual ${migrations.length})`, async (t) => {
-    assert.strictEqual(migrations.length, 21, `expected 21 migrations, got ${migrations.length}`);
+test('CBC structure — d1/ schema and seed', async (t) => {
+  await t.test('d1/ directory exists', async (t) => { assert.ok(dirExists('d1')); });
+  await t.test('d1/schema.sql exists', async (t) => { assert.ok(fileExists('d1/schema.sql')); });
+  await t.test('d1/seed.sql exists', async (t) => { assert.ok(fileExists('d1/seed.sql')); });
+  const schema = read('d1/schema.sql');
+  await t.test('d1/schema.sql defines core tables', async (t) => {
+    for (const table of ['courses', 'resources', 'students', 'student_auth_users', 'student_sessions', 'admin_users', 'admin_sessions', 'curriculum_versions', 'curriculum_courses', 'course_relationships']) {
+      assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`), `${table} table exists`);
+    }
   });
-  for (const m of migrations) await t.test(`migration exists: ${m}`, async (t) => { assert.ok(fileExists(`supabase/migrations/${m}`)); });
-  await t.test('all migrations are .sql files', async (t) => {
-    const nonSql = list('supabase/migrations').filter((f) => !f.endsWith('.sql'));
-    assert.strictEqual(nonSql.length, 0, `unexpected non-sql migration entries: ${nonSql.join(', ')}`);
-  });
-  await t.test('supabase/ROLLBACK.md exists', async (t) => { assert.ok(fileExists('supabase/ROLLBACK.md')); });
+  await t.test('supabase/ directory was removed', async (t) => { assert.ok(!dirExists('supabase')); });
 });
 
 test('CBC structure — data/, public/, scripts/, tests/, ops/, audit-evidence/', async (t) => {
@@ -170,25 +169,10 @@ test('CBC structure — cross-feature import analysis and dead code', async (t) 
   await t.test('App Router immutability: no app/features/ directory', async (t) => {
     assert.ok(!dirExists('app/features'), 'app/features/ must not exist');
   });
-  await t.test('Dead code: components/CourseNavigator.tsx not imported anywhere', async (t) => {
-    assert.ok(fileExists('components/CourseNavigator.tsx'));
-    assert.strictEqual(countImportOf('CourseNavigator'), 0, 'CourseNavigator.tsx must have zero source imports');
-  });
-  await t.test('Dead code: components/LoginGateway.tsx not imported anywhere', async (t) => {
-    assert.ok(fileExists('components/LoginGateway.tsx'));
-    assert.strictEqual(countImportOf('LoginGateway'), 0, 'LoginGateway.tsx must have zero source imports');
-  });
-  await t.test('Dead code: lib/academic-progress.ts dead functions not called', async (t) => {
+  await t.test('lib/academic-progress.ts exports progress types only', async (t) => {
     const prog = read('lib/academic-progress.ts');
-    assert.ok(/export function parseAcademicProgress/.test(prog), 'parseAcademicProgress defined');
-    assert.ok(/export function serializeAcademicProgress/.test(prog), 'serializeAcademicProgress defined');
-    let calls = 0;
-    for (const f of sourceFiles()) {
-      if (f.endsWith('lib/academic-progress.ts')) continue;
-      if (/parseAcademicProgress\(/.test(read(f))) calls += 1;
-      if (/serializeAcademicProgress\(/.test(read(f))) calls += 1;
-    }
-    assert.strictEqual(calls, 0, 'dead functions must not be called outside their definition');
+    assert.ok(/export type AcademicProgress/.test(prog), 'AcademicProgress type defined');
+    assert.ok(/export type SavedAcademicProgress/.test(prog), 'SavedAcademicProgress type defined');
   });
 });
 

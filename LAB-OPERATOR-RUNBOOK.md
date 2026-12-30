@@ -1,16 +1,19 @@
 # CBC LAB — operator instructions
 
-## ALREADY DONE
-- User manually executed `ops/LAB-MIGRATION7-OPERATOR.sql` inside the verified LAB SQL Editor and reported `Success. No rows returned`.
-- Assistant subsequently verified the schema and applied the remaining original 11 migrations. **DO NOT execute Migration 7 again.**
-- LAB now has 27 public tables with RLS and 61 curriculum courses.
-- Supabase migration ledger does not contain the manually executed original 7; do not rerun schema just to add a ledger row. Codex will propose audited reconciliation.
+## Current stack
+- Worker `lab-new` in Cloudflare LAB account `ea606c8df99a64c9e4cecd5f9a5dc021`; URL https://lab-new.giyut461.workers.dev
+- D1 database `cbc-lab-db` (binding `DB`): 29 tables defined in `d1/schema.sql`, seed in `d1/seed.sql`
+- R2 bucket `cbc-lab-files` (binding `CBC_FILES`), PDF files only
+- GitHub `myopenmaz/lab-new`, branch `main`
+- `/api/health` checks D1 + R2 and returns `{status,service,checks:{r2,d1},timestamp}` with 200/503
 
-## ONLY WHEN THE BUILT WORKER IS READY (future owner action)
-1. Only use Cloudflare LAB account `ba1f2def30a7a66874fe4fd977275d7f`, never Production.
-2. The actual CBC website Worker is named `cbc-lab-platform` and is **not deployed yet**. Never add website credentials to unrelated existing Worker `library`.
-3. In deployed `cbc-lab-platform` > Settings > Variables and Secrets, create two **Secret** bindings named `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from the **LAB Supabase project only**. The former is publicly distributable but should not be committed; the latter is elevated/server-only. Do not paste actual key values into chat, logs, screenshots or GitHub.
-4. Run `/api/health` and isolated role tests. Only one small artificial PDF fixture needs to be uploaded to R2 to validate PDF workflows.
+## Checks
+1. `npm run lab:check` (static config preflight) and `npm test` before any release step.
+2. Deploy only via `npm run cf:deploy`, which runs the strict fail-closed preflight. Never bypass the preflight.
+3. After a deploy: verify `/api/health`, student and team login, role boundaries and one small synthetic PDF flow with synthetic accounts only. Live verification of the current deployment is still pending; see `LAB-STATE.md`.
 
-## Codex review
-Inspect `AGENTS.md` and `audit-evidence/CODEX-TREASURE-HUNT.md`. Begin read-only, prove findings. No automatic live changes or production deployment.
+## Rules
+- LAB only: never modify production resources, and never edit unrelated Workers, buckets or databases.
+- Use synthetic identities and a small synthetic PDF. Never copy production users, secrets or files.
+- Keep secret values out of source, logs and chat (see `LAB-SECURE-CONFIG.md`).
+- D1 schema changes are applied to Lab only, through `d1/schema.sql`/`d1/seed.sql` or reviewed incremental SQL. Never apply the removed legacy (non-D1) migration SQL artifacts.

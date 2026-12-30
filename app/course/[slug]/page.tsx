@@ -6,7 +6,7 @@ import CourseIcon from '../../../components/CourseIcon';
 import Icon from '../../../components/Icon';
 import {RESOURCE_TYPE_LABELS} from '../../../lib/constants';
 import {requireStudent,unreadNotifications} from '../../../lib/student-page';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 
 export const dynamic='force-dynamic';
 const types=['summary','transcript','questions','slides','notes','references'];
@@ -14,7 +14,7 @@ const types=['summary','transcript','questions','slides','notes','references'];
 export default async function CoursePage({params}:{params:Promise<{slug:string}>}){
   const {slug}=await params;
   const session=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data:course}=await sb.from('courses').select('*').eq('slug',slug).eq('published',true).is('archived_at',null).maybeSingle();
   if(!course)return notFound();
   const [unread,topicsResult,resourcesResult,videosResult,followResult]=await Promise.all([

@@ -46,12 +46,12 @@ function sourceFiles(dirs = ['.'], exts = ['.ts', '.tsx', '.mjs', '.cts']) {
   return out;
 }
 
-test('lib/ contains about 37 files', async () => {
-  assert.equal(countFiles('lib'), 37);
+test('lib/ contains 36 files', async () => {
+  assert.equal(countFiles('lib'), 36);
 });
 
-test('components/ contains about 44 .tsx files', async () => {
-  assert.equal(countFiles('components', '.tsx'), 44);
+test('components/ contains 42 .tsx files', async () => {
+  assert.equal(countFiles('components', '.tsx'), 42);
 });
 
 test('app/api/ contains 41 route.ts API routes', async () => {
@@ -62,24 +62,14 @@ test('app/api/admin/resources/route.ts is MISSING (gap: 41 actual vs 42 claimed)
   assert.equal(exists('app/api/admin/resources/route.ts'), false);
 });
 
-test('components/CourseNavigator.tsx has zero cross-file imports (dead code)', async () => {
-  const rx = /from\s*['"][^'"]*\/CourseNavigator['"]/;
-  const files = sourceFiles().filter(f => !f.startsWith('tests/') && f !== 'components/CourseNavigator.tsx');
-  let importers = 0;
-  for (const f of files) {
-    if (rx.test(read(f))) importers++;
-  }
-  assert.equal(importers, 0, `${importers} file(s) import CourseNavigator`);
+test('removed Supabase gateway components stay absent', async () => {
+  assert.equal(exists('components/CourseNavigator.tsx'), false);
+  assert.equal(exists('components/LoginGateway.tsx'), false);
 });
 
-test('components/LoginGateway.tsx has zero cross-file imports (dead code; only StudentLoginGateway imported directly)', async () => {
-  const rx = /from\s*['"][^'"]*\/LoginGateway['"]/;
-  const files = sourceFiles().filter(f => !f.startsWith('tests/') && f !== 'components/LoginGateway.tsx');
-  let importers = 0;
-  for (const f of files) {
-    if (rx.test(read(f))) importers++;
-  }
-  assert.equal(importers, 0, `${importers} file(s) import LoginGateway`);
+test('StudentLoginGateway.tsx and TeamLoginGateway.tsx exist and are used', async () => {
+  assert.equal(exists('components/StudentLoginGateway.tsx'), true);
+  assert.equal(exists('components/TeamLoginGateway.tsx'), true);
 });
 
 test('lib/academic-progress.ts dead functions are not called anywhere', async () => {

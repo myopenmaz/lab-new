@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {redirect,notFound} from 'next/navigation';
 import {currentAdmin,canPreviewTeamPdf,can} from '../../../../lib/auth';
-import {supabaseAdmin} from '../../../../lib/supabase';
+import {dbAdmin} from '../../../../lib/db';
 import {RESOURCE_TYPE_LABELS} from '../../../../lib/constants';
 import '../team-materials.css';
 import ReportProblem from '../../../../components/ReportProblem';
@@ -14,7 +14,7 @@ export const dynamic='force-dynamic';
 export default async function TeamPdfPage({params}:{params:Promise<{id:string}>}){
  const admin=await currentAdmin();if(!canPreviewTeamPdf(admin))redirect('/team');
  const {id}=await params;
- const {data:r}=await supabaseAdmin().from('resources')
+ const {data:r}=await dbAdmin().from('resources')
   .select('id,original_filename,course_id,chapter,type,contributor_name,published,archived_at,file_size_bytes,created_at,updated_at,uploaded_by_member_id,courses!inner(name,published,archived_at),admin_users!resources_uploaded_by_member_id_fkey(display_name,username)')
   .eq('id',id).eq('published',true).is('archived_at',null).eq('courses.published',true).is('courses.archived_at',null).maybeSingle();
  if(!r)return notFound();

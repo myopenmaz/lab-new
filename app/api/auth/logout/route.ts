@@ -1,2 +1,2 @@
-import {NextResponse} from 'next/server';import {cookies} from 'next/headers';import {supabaseAdmin} from '../../../../lib/supabase';import {sessionTokenHash} from '../../../../lib/auth';
-export async function POST(){const store=await cookies();const token=store.get('cbc_admin_token')?.value;if(token)await supabaseAdmin().from('admin_sessions').delete().eq('token_hash',sessionTokenHash(token));const res=NextResponse.json({ok:true});res.cookies.delete('cbc_admin_token');return res;}
+import {NextResponse} from 'next/server';import {cookies} from 'next/headers';import {dbAdmin} from '../../../../lib/db';import {sessionTokenHash} from '../../../../lib/auth';
+export async function POST(){const store=await cookies();const token=store.get('cbc_admin_token')?.value;if(token)await dbAdmin().from('admin_sessions').delete().eq('token_hash',sessionTokenHash(token));const res=NextResponse.json({ok:true});res.cookies.delete('cbc_admin_token');return res;}

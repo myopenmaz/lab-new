@@ -5,7 +5,7 @@ import ResourceCard from '../../../components/ResourceCard';
 import Icon from '../../../components/Icon';
 import {RESOURCE_TYPE_LABELS} from '../../../lib/constants';
 import {requireStudent,unreadNotifications} from '../../../lib/student-page';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 
 export const dynamic='force-dynamic';
 
@@ -20,7 +20,7 @@ export default async function ContributorPage({params,searchParams}:{params:Prom
   const requested=String(sp.type||'all') as Filter;
   const filter:Filter=valid.includes(requested)?requested:'all';
   const s=await requireStudent();
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
 
   const [unread,memberR,resourcesR,videosR]=await Promise.all([
     unreadNotifications(s.student.id),

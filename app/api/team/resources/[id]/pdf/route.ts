@@ -1,13 +1,13 @@
 import {NextResponse} from 'next/server';
 import {currentAdmin,canPreviewTeamPdf} from '../../../../../../lib/auth';
-import {supabaseAdmin} from '../../../../../../lib/supabase';
+import {dbAdmin} from '../../../../../../lib/db';
 import {getR2Object,headR2Object} from '../../../../../../lib/r2';
 import {parsePdfRange} from '../../../../../../lib/pdf-range';
 export const runtime='nodejs';
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  const admin=await currentAdmin();if(!canPreviewTeamPdf(admin))return NextResponse.json({error:'Forbidden'},{status:403});
  const {id}=await params;
- const {data:r}=await supabaseAdmin().from('resources').select('storage_key,original_filename,courses!inner(published,archived_at)').eq('id',id).eq('published',true).is('archived_at',null).eq('courses.published',true).is('courses.archived_at',null).maybeSingle();
+ const {data:r}=await dbAdmin().from('resources').select('storage_key,original_filename,courses!inner(published,archived_at)').eq('id',id).eq('published',true).is('archived_at',null).eq('courses.published',true).is('courses.archived_at',null).maybeSingle();
  if(!r?.storage_key)return NextResponse.json({error:'Not found'},{status:404});
  try{
   const requested=req.headers.get('range');

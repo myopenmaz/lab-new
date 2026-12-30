@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {currentAdmin,can} from '../../../lib/auth';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import TeamWorkspaceShell from '../../../components/TeamWorkspaceShell';
 import '../materials/team-materials.css';
 export const dynamic='force-dynamic';
 export default async function SearchInsights(){
  const admin=await currentAdmin();if(!admin||!can(admin,'view_student_activity'))redirect('/team');
- const {data,error}=await supabaseAdmin().from('search_events').select('kind,query,result_count,result_type,result_id,created_at').gte('created_at',new Date(Date.now()-30*86400000).toISOString()).order('created_at',{ascending:false}).limit(2000);
+ const {data,error}=await dbAdmin().from('search_events').select('kind,query,result_count,result_type,result_id,created_at').gte('created_at',new Date(Date.now()-30*86400000).toISOString()).order('created_at',{ascending:false}).limit(2000);
  if(error){console.error('CBC search insights load failed',{code:error.code,message:error.message,details:error.details,hint:error.hint});return <TeamWorkspaceShell member={admin.admin_users} active="insights"><div className="team-library" dir="rtl"><Link href="/admin">← مساحة الفريق</Link><p role="alert">تعذر تحميل مؤشرات البحث الآن. أعد المحاولة بعد قليل.</p></div></TeamWorkspaceShell>;}
  const counts=new Map<string,number>(),zero=new Map<string,number>(),clicks=new Map<string,number>();
  for(const e of data||[]){if(e.kind==='query'&&e.query){counts.set(e.query,(counts.get(e.query)||0)+1);if(e.result_count===0)zero.set(e.query,(zero.get(e.query)||0)+1)}if(e.kind==='click'&&e.result_type)clicks.set(e.result_type,(clicks.get(e.result_type)||0)+1)}

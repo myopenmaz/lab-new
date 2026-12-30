@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {currentAdmin,canPreviewTeamPdf} from '../../../lib/auth';
-import {supabaseAdmin} from '../../../lib/supabase';
+import {dbAdmin} from '../../../lib/db';
 import {RESOURCE_TYPE_LABELS} from '../../../lib/constants';
 import TeamMaterialFilters from '../../../components/TeamMaterialFilters';
 import TeamWorkspaceShell from '../../../components/TeamWorkspaceShell';
@@ -11,7 +11,7 @@ export const dynamic='force-dynamic';
 export default async function TeamMaterials({searchParams}:{searchParams:Promise<{q?:string}>}){
   const admin=await currentAdmin();
   if(!canPreviewTeamPdf(admin))redirect('/team');
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const {data,error}=await sb.from('resources').select('id,course_id,chapter,type,original_filename,contributor_name,uploaded_by_member_id,file_size_bytes,created_at,published,courses!inner(name,published,archived_at),admin_users!resources_uploaded_by_member_id_fkey(display_name,username)').eq('published',true).is('archived_at',null).eq('courses.published',true).is('courses.archived_at',null).order('created_at',{ascending:false}).limit(1000);
   const {q=''}=await searchParams;
   return <TeamWorkspaceShell member={admin.admin_users} active="team-materials"><div className="team-library" dir="rtl"><header><Link href="/admin">← مساحة الفريق</Link><h1>مكتبة ملفات الفريق</h1><p>يمكن لجميع أعضاء الفريق مراجعة ملفات CBC المنشورة، بصرف النظر عن منشئ الملف أو رافعه.</p></header>

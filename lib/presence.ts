@@ -1,4 +1,4 @@
-import {supabaseAdmin} from './supabase';
+import {dbAdmin} from './db';
 
 function one<T=any>(value:any):T|null{
   if(Array.isArray(value)) return (value[0]||null) as T|null;
@@ -6,7 +6,7 @@ function one<T=any>(value:any):T|null{
 }
 
 export async function getPresenceSnapshot(){
-  const sb=supabaseAdmin();
+  const sb=dbAdmin();
   const cutoff=new Date(Date.now()-3*60*1000).toISOString();
 
   const [studentCountR,studentPresenceR,memberPresenceR,membersR,registeredStudentsR]=await Promise.all([
@@ -24,7 +24,7 @@ export async function getPresenceSnapshot(){
     sb.from('students').select('id',{count:'exact',head:true}).eq('active',true)
   ]);
 
-  const activeMembers=membersR.data||[];
+  const activeMembers:any[]=(membersR.data||[]) as any[];
   const memberMap=new Map(activeMembers.map((m:any)=>[m.id,m]));
   const onlineMembers=(memberPresenceR.data||[])
     .map((p:any)=>({...(memberMap.get(p.member_id)||{}),last_seen_at:p.last_seen_at}))

@@ -1,14 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assertLabSupabaseUrl} from '../lib/lab-boundary.ts';
-test('Lab boundary rejects production Supabase and invalid environments',()=>{
-  const old=process.env.CBC_ENV; process.env.CBC_ENV='lab';
-  try{
-    assert.throws(()=>assertLabSupabaseUrl('https://ansdwoahdpttgzoovlbr.supabase.co','abcdefghijklmnopqrst'));
-    assert.throws(()=>assertLabSupabaseUrl('https://evil.example','abcdefghijklmnopqrst'));
-    assert.throws(()=>assertLabSupabaseUrl('https://abcdefghijklmnopqrst.supabase.co','abcdefghijklmnopqrst'));
-    assert.equal(assertLabSupabaseUrl('https://cmdqjkgsiyjyrijxhiiw.supabase.co','cmdqjkgsiyjyrijxhiiw'),'https://cmdqjkgsiyjyrijxhiiw.supabase.co');
-    process.env.CBC_ENV='production';
-    assert.throws(()=>assertLabSupabaseUrl('https://abcdefghijklmnopqrst.supabase.co','abcdefghijklmnopqrst'));
-  }finally{if(old===undefined)delete process.env.CBC_ENV;else process.env.CBC_ENV=old;}
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+
+const source = readFileSync(new URL('../lib/lab-boundary.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, esModuleInterop: true}}).outputText;
+const exports = {};
+vm.runInNewContext(compiled, {exports, module: {exports}, process});
+
+test('Lab boundary requires CBC_ENV=lab and fails closed otherwise', () => {
+  const old = process.env.CBC_ENV;
+  try {
+    process.env.CBC_ENV = 'lab';
+    assert.equal(exports.assertLabEnvironment(), 'lab');
+    assert.equal(exports.assertLabEnvironment({CBC_ENV: 'lab'}), 'lab');
+    assert.throws(() => exports.assertLabEnvironment({CBC_ENV: 'production'}));
+    assert.throws(() => exports.assertLabEnvironment({}));
+    process.env.CBC_ENV = 'production';
+    assert.throws(() => exports.assertLabEnvironment());
+  } finally {
+    if (old === undefined) delete process.env.CBC_ENV;
+    else process.env.CBC_ENV = old;
+  }
 });
