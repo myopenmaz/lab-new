@@ -1,17 +1,19 @@
 import { NextResponse } from 'next/server';
-import { currentAdmin } from '../../../../lib/auth';
+import { currentAdmin, isActivePrimaryAdminSession, passwordChangeRequired } from '../../../../lib/auth';
 import {dbAdmin} from '../../../../lib/db';
 import { defaultSiteSettings, getSiteSettings } from '../../../../lib/site';
 
 export async function GET(){
   const admin=await currentAdmin();
-  if(!admin || admin.admin_users?.role!=='primary_admin') return NextResponse.json({error:'Forbidden'},{status:403});
+  if(passwordChangeRequired(admin)) return NextResponse.json({error:'Password change required',code:'PASSWORD_CHANGE_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
+  if(!isActivePrimaryAdminSession(admin)) return NextResponse.json({error:'Forbidden'},{status:403});
   return NextResponse.json({ok:true,settings:await getSiteSettings()});
 }
 
 export async function PATCH(req:Request){
   const admin=await currentAdmin();
-  if(!admin || admin.admin_users?.role!=='primary_admin') return NextResponse.json({error:'Primary Administrator only'},{status:403});
+  if(passwordChangeRequired(admin)) return NextResponse.json({error:'Password change required',code:'PASSWORD_CHANGE_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
+  if(!isActivePrimaryAdminSession(admin)) return NextResponse.json({error:'Primary Administrator only'},{status:403});
   const body=await req.json();
   const allowed=Object.keys(defaultSiteSettings);
   const rows:any[]=[];

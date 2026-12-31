@@ -5,6 +5,24 @@ import {validDeleteCode} from '../../../../lib/delete-confirmation';
 import {dbAdmin} from '../../../../lib/db';
 import { hashPassword } from '../../../../lib/password';
 import { normalizeTeamRole, permissionsForRole, ROLE_LABELS } from '../../../../lib/roles';
+import { clientIp, consumeRateLimit } from '../../../../lib/security-rate-limit';
+import { isSameOriginRequest } from '../../../../lib/request-security';
+
+const PRIVILEGED_ROLES=['leader','co_leader'];
+async function guardMutation(req:Request,admin:any,scope:string,limit:number){
+  if(!isSameOriginRequest(req)) return NextResponse.json({error:'Invalid request'},{status:403,headers:{'Cache-Control':'no-store'}});
+  const ip=clientIp(req);
+  const [ipLimit,userLimit]=await Promise.all([
+    consumeRateLimit(`${scope}-ip`,[ip],limit*2,60*60,true),
+    consumeRateLimit(`${scope}-user`,[String(admin.admin_users.id)],limit,60*60,true)
+  ]);
+  if(ipLimit.unavailable||userLimit.unavailable) return NextResponse.json({error:'Service temporarily unavailable. Try again later.'},{status:503,headers:{'Cache-Control':'no-store'}});
+  if(!ipLimit.allowed||!userLimit.allowed){
+    const retryAfter=Math.max(ipLimit.retryAfter,userLimit.retryAfter,60);
+    return NextResponse.json({error:'Too many requests. Try again later.'},{status:429,headers:{'Retry-After':String(retryAfter),'Cache-Control':'no-store'}});
+  }
+  return null;
+}
 
 function safeUser(u:any){
   if(!u) return u;
@@ -21,15 +39,26 @@ function generateTemporaryPassword(length=18){
 }
 
 function credentialsMessage(displayName:string,username:string,password:string,memberCode?:string){
-  return `مرحبًا ${displayName} 💙\nأهلًا بك في فريق Code Blue Crew. تم إنشاء حسابك على Code Blue Library.\n\nMember ID: ${memberCode||'-'}\nUsername: ${username}\nPassword: ${password}\n\nعند تسجيل الدخول لأول مرة سيطلب منك الموقع إنشاء كلمة مرور جديدة خاصة بك.\nاحتفظ ببيانات الدخول ولا تشاركها مع أي شخص.`;
+  return `مرحبًا ${displayName} 💙
+أهلًا بك في فريق Code Blue Crew. تم إنشاء حسابك على Code Blue Library.
+
+Member ID: ${memberCode||'-'}
+Username: ${username}
+Password: ${password}
+
+عند تسجيل الدخول لأول مرة سيطلب منك الموقع إنشاء كلمة مرور جديدة خاصة بك.
+احتفظ ببيانات الدخول ولا تشاركها مع أي شخص.`;
 }
 
 export async function POST(req:Request){
   const admin=await currentAdmin();
   if(!admin||!can(admin,'manage_users')) return NextResponse.json({error:'Forbidden'},{status:403});
+  const blocked=await guardMutation(req,admin,'admin-user-create',10);
+  if(blocked) return blocked;
   const body=await req.json();
   const displayName=String(body.display_name||'').trim();
   const role=normalizeTeamRole(body.role);
+  if(PRIVILEGED_ROLES.includes(role)&&admin.admin_users.role!=='primary_admin') return NextResponse.json({error:'Primary Administrator only'},{status:403});
   const universityId=String(body.university_id||'').trim()||null;
   if(!displayName) return NextResponse.json({error:'Member name is required'},{status:400});
 
@@ -71,6 +100,8 @@ export async function POST(req:Request){
 export async function PATCH(req:Request){
   const admin=await currentAdmin();
   if(!admin||!can(admin,'manage_users')) return NextResponse.json({error:'Forbidden'},{status:403});
+  const blocked=await guardMutation(req,admin,'admin-user-patch',20);
+  if(blocked) return blocked;
   const body=await req.json();
   const id=String(body.id||'');
   if(!id) return NextResponse.json({error:'User id is required'},{status:400});
@@ -108,7 +139,7 @@ export async function PATCH(req:Request){
   }
 
   const updates:any={};
-  if(body.role!==undefined){const role=normalizeTeamRole(body.role);updates.role=role;updates.permissions=permissionsForRole(role);}
+  if(body.role!==undefined){const role=normalizeTeamRole(body.role);if(role!==target.role&&PRIVILEGED_ROLES.includes(role)&&admin.admin_users.role!=='primary_admin')return NextResponse.json({error:'Primary Administrator only'},{status:403});updates.role=role;updates.permissions=permissionsForRole(role);}
   if(body.active!==undefined) updates.active=!!body.active;
   if(body.display_name!==undefined) updates.display_name=String(body.display_name).trim();
   if(body.university_id!==undefined) updates.university_id=String(body.university_id||'').trim()||null;
@@ -120,12 +151,14 @@ export async function PATCH(req:Request){
 
 export async function DELETE(req:Request){
  const admin=await currentAdmin();if(!admin||!can(admin,'manage_users'))return NextResponse.json({error:'Forbidden'},{status:403});
+ const blocked=await guardMutation(req,admin,'admin-user-delete',10);if(blocked)return blocked;
  const body=await req.json().catch(()=>({}));if(!validDeleteCode(body.confirm))return NextResponse.json({error:'رمز تأكيد الحذف غير صحيح'},{status:400});
  const id=String(body.id||'');if(!id)return NextResponse.json({error:'User id is required'},{status:400});
  const sb=dbAdmin();
  const {data:target}=await sb.from('admin_users').select('id,role').eq('id',id).maybeSingle();
  if(!target)return NextResponse.json({error:'User not found'},{status:404});
  if(target.role==='primary_admin')return NextResponse.json({error:'Primary Administrator is protected'},{status:403});
+ if(PRIVILEGED_ROLES.includes(String(target.role))&&admin.admin_users.role!=='primary_admin')return NextResponse.json({error:'Primary Administrator only'},{status:403});
  // Drop active sessions before deleting the Team account. A failed delete keeps
  // the account, but those sessions stay revoked.
  const {error:sessionError}=await sb.from('admin_sessions').delete().eq('user_id',id);

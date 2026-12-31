@@ -1,12 +1,15 @@
 import {NextResponse} from 'next/server';
-import {currentAdmin} from '../../../../lib/auth';
+import {currentAdmin,isActivePrimaryAdminSession,passwordChangeRequired} from '../../../../lib/auth';
 import {getPresenceSnapshot} from '../../../../lib/presence';
 
 export const dynamic='force-dynamic';
 
 export async function GET(){
   const admin=await currentAdmin();
-  if(!admin?.admin_users||admin.admin_users.role!=='primary_admin'){
+  if(passwordChangeRequired(admin)){
+    return NextResponse.json({error:'Password change required',code:'PASSWORD_CHANGE_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
+  }
+  if(!isActivePrimaryAdminSession(admin)){
     return NextResponse.json({error:'Forbidden'},{status:403,headers:{'Cache-Control':'no-store'}});
   }
   try{

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { currentAdmin } from '../../../../lib/auth';
+import { currentAdmin, passwordChangeRequired } from '../../../../lib/auth';
 import {dbAdmin} from '../../../../lib/db';
 import {consumeRateLimit} from '../../../../lib/security-rate-limit';
 
@@ -7,6 +7,7 @@ export async function POST(req:Request){
   const session=await currentAdmin();
   const actor=session?.admin_users;
   if(!actor) return NextResponse.json({error:'Forbidden'},{status:403});
+  if(passwordChangeRequired(session)) return NextResponse.json({error:'Password change required',code:'PASSWORD_CHANGE_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
 
   const limiter=await consumeRateLimit('activity-log',[String(actor.id)],60,10*60);
   if(!limiter.allowed)return NextResponse.json({error:'Too many activity events'},{status:429,headers:{'Retry-After':String(limiter.retryAfter)}});
