@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {completedCredits,evaluateCourse,possibleBundle,requirementCourses,trackConflict,validateTerm} from '../lib/academic-planner.ts';
+import {completedCredits,DEGREE_CATEGORY_CAPS,evaluateCourse,possibleBundle,requirementCourses,trackConflict,validateTerm} from '../lib/academic-planner.ts';
 const data=JSON.parse(readFileSync(new URL('../data/aabu_nursing_curriculum_rules_2024_2025.json',import.meta.url),'utf8'));
 const courses=data.courses;
 const byCode=new Map(courses.map(c=>[c.code,c]));
@@ -83,5 +83,38 @@ test('candidate bundle includes concurrent partners but cannot bypass strict pri
 test('completed degree credits exclude remedials and cap elective choices',()=>{
  assert.equal(completedCredits(courses,set('1301099','5001128')),0);
  assert.equal(completedCredits(courses,set('5001190','5001191','5001192','5001193','5001194','5001195')),0); // mixed record needs registrar review
+});
+
+const mkCourse=(code,requirements=[])=>({code,name_ar:`مساق ${code}`,credits:3,category:'department_required',delivery:'unspecified',requirements,review_flags:[],source_page:1});
+
+test('degree category caps expose the shared 18/9/19/83/3 ceilings',()=>{
+ assert.deepEqual(DEGREE_CATEGORY_CAPS,{university_required:18,university_elective_inferred:9,college_required:19,department_required:83,department_elective:3});
+});
+
+test('possibleBundle traverses any_of concurrent alternatives',()=>{
+ const A=mkCourse('A',[{type:'any_of',options:[{type:'concurrent',course:'B'},{type:'concurrent',course:'C'}]}]);
+ const B=mkCourse('B'),C=mkCourse('C');
+ const bundle=possibleBundle(A,[A,B,C],set());
+ assert.equal(bundle.possible,true);
+ assert.ok(bundle.courses.includes('A'));
+ assert.ok(bundle.courses.includes('B'));
+});
+
+test('possibleBundle chooses the strictly-achievable any_of branch and never adds a missing prior pass',()=>{
+ // First alternative needs an unmet strict pass X; the second is a same-term partner B.
+ const A=mkCourse('A',[{type:'any_of',options:[{type:'passed',course:'X'},{type:'concurrent',course:'B'}]}]);
+ const B=mkCourse('B'),X=mkCourse('X');
+ const bundle=possibleBundle(A,[A,B,X],set());
+ assert.ok(bundle.courses.includes('B'));
+ assert.ok(!bundle.courses.includes('X'));
+ assert.equal(bundle.possible,true);
+});
+
+test('possibleBundle cannot bypass strict prior passes nested in any_of',()=>{
+ const A=mkCourse('A',[{type:'any_of',options:[{type:'passed',course:'X'},{type:'passed',course:'Y'}]}]);
+ const X=mkCourse('X'),Y=mkCourse('Y');
+ const bundle=possibleBundle(A,[A,X,Y],set());
+ assert.equal(bundle.possible,false);
+ assert.deepEqual(bundle.courses,['A']);
 });
 

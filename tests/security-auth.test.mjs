@@ -32,10 +32,11 @@ test('login cookie secure flag is production-conditional and sameSite is lax', a
   assert.ok(login.includes("sameSite:'lax'"), 'sameSite is lax');
 });
 
-test('PRIMARY_ADMIN_INITIAL_PASSWORD_HASH committed secret exists in lib/primary-admin.ts', async () => {
+test('no committed fallback primary-admin hash in lib/primary-admin.ts (D1 is sole authority)', async () => {
   const admin = read('lib/primary-admin.ts');
-  assert.ok(admin.includes('PRIMARY_ADMIN_INITIAL_PASSWORD_HASH'), 'committed secret constant present');
-  assert.ok(admin.includes("scrypt$"), 'secret is a scrypt password hash');
+  assert.ok(!admin.includes('PRIMARY_ADMIN_INITIAL_PASSWORD_HASH'), 'fallback hash constant removed');
+  assert.ok(!/scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}/.test(admin), 'no scrypt hash literal committed');
+  assert.ok(admin.includes('user?.password_hash'), 'effectivePasswordHash reads only the D1 password_hash');
 });
 
 test('dbAdmin() call sites exist across server routes', async () => {

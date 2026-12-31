@@ -24,9 +24,9 @@ test('all app/api route files use the route.ts filename', () => {
   }
 });
 
-test('there are 41 app/api route.ts files (App Router path immutability)', () => {
+test('there are 45 app/api route.ts files (App Router path immutability)', () => {
   const routeFiles = collectRouteFiles('app/api/');
-  assert.strictEqual(routeFiles.length, 41, `expected exactly 41 app/api route.ts files, found ${routeFiles.length}`);
+  assert.strictEqual(routeFiles.length, 45, `expected exactly 45 app/api route.ts files, found ${routeFiles.length}`);
 });
 
 test('app/layout.tsx exists (root layout)', () => {
