@@ -44,6 +44,48 @@ export function validateTerm(courses:AcademicCourse[],completed:ReadonlySet<stri
  }
  return {valid:errors.length===0,errors};
 }
+/**
+ * Degree category credit ceilings from the verified 132-hour plan. This is the
+ * single source of truth shared by the completed-credits summary and the
+ * scheduler's category caps, so the two can no longer drift apart. These cap the
+ * credits that count toward the degree per category; they are NOT the per-term
+ * load limits (12-18 regular / 4-10 summer), which live with the scheduler.
+ */
+export const DEGREE_CATEGORY_CAPS:Record<string,number>={university_required:18,university_elective_inferred:9,college_required:19,department_required:83,department_elective:3};
+
+/**
+ * True only when a rule branch cannot be rescued in the same term because it
+ * demands a strict prior pass that is missing. Concurrent /
+ * passed-or-concurrent rules are same-term-rescuable and are not strict blocks.
+ */
+export function strictPassMissing(rule:Rule,completed:ReadonlySet<string>):boolean{
+ switch(rule.type){
+  case 'passed':return !completed.has(rule.course);
+  case 'any_of':return rule.options.every(option=>strictPassMissing(option,completed));
+  default:return false;
+ }
+}
+
+/**
+ * Same-term companion courses a rule forces once it is not already satisfied.
+ * `any_of` alternatives are traversed: the first branch whose strict prior
+ * passes are already met is chosen (deterministic, source order); if no branch
+ * is strictly achievable the first branch is returned so validation reports the
+ * honest failure instead of silently ignoring the group.
+ */
+export function forcedCompanionCourses(rule:Rule,completed:ReadonlySet<string>,proposed:ReadonlySet<string>):string[]{
+ switch(rule.type){
+  case 'concurrent':return proposed.has(rule.course)?[]:[rule.course];
+  case 'passed_or_concurrent':return completed.has(rule.course)||proposed.has(rule.course)?[]:[rule.course];
+  case 'any_of':{
+   if(ruleMet(rule,completed,proposed))return [];
+   const branch=rule.options.find(option=>!strictPassMissing(option,completed))??rule.options[0];
+   return branch?forcedCompanionCourses(branch,completed,proposed):[];
+  }
+  default:return [];
+ }
+}
+
 /** Find an academically valid companion bundle without overriding strict prior-pass rules. */
 export function possibleBundle(course:AcademicCourse,courses:AcademicCourse[],completed:ReadonlySet<string>,selected:Track=null){
  const byCode=new Map(courses.map(row=>[row.code,row]));
@@ -54,8 +96,9 @@ export function possibleBundle(course:AcademicCourse,courses:AcademicCourse[],co
    const row=byCode.get(code);
    if(!row)continue;
    for(const rule of row.requirements){
-    if((rule.type==='concurrent'||rule.type==='passed_or_concurrent'&&!completed.has(rule.course))&&!proposed.has(rule.course)){
-     proposed.add(rule.course);changed=true;
+    if(ruleMet(rule,completed,proposed))continue;
+    for(const companion of forcedCompanionCourses(rule,completed,proposed)){
+     if(!proposed.has(companion)){proposed.add(companion);changed=true;}
     }
    }
   }
@@ -66,7 +109,7 @@ export function possibleBundle(course:AcademicCourse,courses:AcademicCourse[],co
 }
 export function requirementCourses(rule:Rule):string[]{return rule.type==='any_of'?rule.options.flatMap(requirementCourses):'course' in rule?[rule.course]:[]}
 export function completedCredits(courses:AcademicCourse[],completed:ReadonlySet<string>):number{
- const caps:Record<string,number>={university_required:18,university_elective_inferred:9,college_required:19,department_required:83,department_elective:3};
+ const caps=DEGREE_CATEGORY_CAPS;
  const sums:Record<string,number>={};
  for(const course of courses)if(completed.has(course.code)&&course.category in caps&&!(course.category==='university_elective_inferred'&&trackConflict(completed,new Set())))sums[course.category]=(sums[course.category]||0)+course.credits;
  return Object.entries(caps).reduce((total,[category,cap])=>total+Math.min(cap,sums[category]||0),0);

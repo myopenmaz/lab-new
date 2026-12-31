@@ -19,8 +19,13 @@ function cookieOptions(expiresAt:Date){
     secure:process.env.NODE_ENV==='production',
     sameSite:'lax' as const,
     path:'/',
-    expires:expiresAt
+    expires:expiresAt,
+    maxAge:Math.max(0,Math.floor((expiresAt.getTime()-Date.now())/1000))
   };
+}
+
+export async function revokeAllStudentSessions(studentId:string){
+  await dbAdmin().from('student_sessions').delete().eq('student_id',studentId);
 }
 
 export async function currentStudent(){
