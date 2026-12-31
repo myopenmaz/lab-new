@@ -1,5 +1,5 @@
 import {redirect} from 'next/navigation';
-import Image from 'next/image';
+import GatewayShell from '../components/GatewayShell';
 import StudentLoginGateway from '../components/StudentLoginGateway';
 import ForcePasswordChange from '../components/ForcePasswordChange';
 import {currentAdmin} from '../lib/auth';
@@ -14,7 +14,7 @@ export default async function Page(){
  if(a)redirect('/admin');
 
  const [s,settings]=await Promise.all([currentStudent(),getSiteSettings()]);
- if(settings.maintenance_mode)return <div className="gateway-page"><div className="gateway-card maintenance-card"><Image src="/code-blue-logo.jpg" alt="CBC" width={110} height={110}/><h1>{settings.maintenance_title}</h1><p>{settings.maintenance_message}</p><a className="primary-btn" href="/team">تسجيل دخول أعضاء الفريق</a><small>تظل لوحة الإدارة متاحة أثناء الصيانة.</small></div></div>;
+ if(settings.maintenance_mode)return <GatewayShell brandTitle={settings.maintenance_title} brandSubtitle={settings.maintenance_message} note="تظل لوحة الإدارة متاحة أثناء الصيانة."><a className="primary-btn" href="/team">تسجيل دخول أعضاء الفريق</a></GatewayShell>;
  if(s)redirect('/library');
  return <StudentLoginGateway/>;
 }

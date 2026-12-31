@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {redirect,notFound} from 'next/navigation';
 import {currentAdmin,canPreviewTeamPdf,can} from '../../../../lib/auth';
 import {dbAdmin} from '../../../../lib/db';
+import {clientAdminAccount} from '../../../../lib/client-account';
 import {RESOURCE_TYPE_LABELS} from '../../../../lib/constants';
 import '../team-materials.css';
 import ReportProblem from '../../../../components/ReportProblem';
@@ -21,7 +22,7 @@ export default async function TeamPdfPage({params}:{params:Promise<{id:string}>}
  const course=Array.isArray(r.courses)?r.courses[0]:r.courses;
  const uploader=Array.isArray(r.admin_users)?r.admin_users[0]:r.admin_users;
  const size=r.file_size_bytes?`${(Number(r.file_size_bytes)/1024/1024).toFixed(2)} MB`:'غير متاح';
- return <TeamWorkspaceShell member={admin.admin_users} active="team-materials"><div className="team-library team-pdf" dir="rtl">
+ return <TeamWorkspaceShell member={clientAdminAccount(admin.admin_users)} active="team-materials"><div className="team-library team-pdf" dir="rtl">
   <header>
    <Link href="/team/materials">← رجوع إلى الملفات</Link>
    <h1>{r.original_filename}</h1>

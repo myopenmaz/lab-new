@@ -9,6 +9,7 @@ import AcademicCurriculumMap from '../../components/AcademicCurriculumMap';
 import {requireStudent,unreadNotifications} from '../../lib/student-page';
 import {dbAdmin} from '../../lib/db';
 import {validateAcademicCatalog} from '../../lib/academic-catalog';
+import {safeLoadTimetableStatus} from '../../lib/timetable-store';
 import approvedCurriculum from '../../data/aabu_nursing_curriculum_rules_2024_2025.json';
 import type {AcademicCourse} from '../../lib/academic-planner';
 import styles from './my-library.module.css';
@@ -38,6 +39,7 @@ export default async function MyLibraryPage({searchParams}:{searchParams:Promise
   let ratingsRows:any[]=[];
   let academic:any=null;
   let academicError='';
+  let timetable:any=null;
 
   if(tab==='courses'){
     [followsR,coursesR]=await Promise.all([
@@ -70,6 +72,9 @@ export default async function MyLibraryPage({searchParams}:{searchParams:Promise
       academicError=error instanceof Error?error.message:'Academic curriculum is unavailable';
       console.error('CBC LAB curriculum integration failed',{message:academicError});
     }
+    // Timetable status is independent of curriculum validation: a missing/failed
+    // timetable store must not take down the curriculum map or student progress.
+    try{ timetable=await safeLoadTimetableStatus(); }catch{ timetable=null; }
   }else if(tab==='saved'){
     favoritesR=await sb.from('student_favorites').select('created_at,resources(*,courses(name))').eq('student_id',s.student.id).order('created_at',{ascending:false}).limit(300);
     const favoriteResources=(favoritesR.data||[]).map((x:any)=>Array.isArray(x.resources)?x.resources[0]:x.resources).filter(Boolean);
@@ -134,7 +139,7 @@ export default async function MyLibraryPage({searchParams}:{searchParams:Promise
       </details>
     </>}
 
-    {tab==='curriculum'&&(academic?<AcademicCurriculumMap {...academic}/>:<div role="alert" className="empty-state"><b>تعذّر تحميل الخطة الدراسية</b><p>لم نعرض أهلية أو جدولًا دون التحقق من بيانات الخطة في LAB.</p><Link href="/my-library?tab=curriculum">إعادة المحاولة</Link><span className="sr-only">{academicError}</span></div>)}
+    {tab==='curriculum'&&(academic?<AcademicCurriculumMap {...academic} initialTimetable={timetable}/>:<div role="alert" className="empty-state"><b>تعذّر تحميل الخطة الدراسية</b><p>لم نعرض أهلية أو جدولًا دون التحقق من بيانات الخطة في LAB.</p><Link href="/my-library?tab=curriculum">إعادة المحاولة</Link><span className="sr-only">{academicError}</span></div>)}
 
     {tab==='saved'&&<>
       <div className="section-heading"><div><h2>ملفاتي المحفوظة</h2><p className={styles.helper}>الملفات التي حفظتها للرجوع إليها بسرعة.</p></div></div>

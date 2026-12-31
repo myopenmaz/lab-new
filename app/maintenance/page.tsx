@@ -1,3 +1,4 @@
-import Image from 'next/image';import {getSiteSettings} from '../../lib/site';
+import GatewayShell from '../../components/GatewayShell';
+import {getSiteSettings} from '../../lib/site';
 export const dynamic='force-dynamic';
-export default async function Maintenance(){const s=await getSiteSettings();return <div className="gateway-page"><div className="gateway-card maintenance-card"><Image src="/code-blue-logo.jpg" alt="CBC" width={110} height={110}/><h1>{s.maintenance_title}</h1><p>{s.maintenance_message}</p><a className="primary-btn" href="/">العودة إلى بوابة الدخول</a><small>يمكن لأعضاء الفريق تسجيل الدخول لإدارة الموقع أثناء الصيانة.</small></div></div>}
+export default async function Maintenance(){const s=await getSiteSettings();return <GatewayShell brandTitle={s.maintenance_title} brandSubtitle={s.maintenance_message} note="يمكن لأعضاء الفريق تسجيل الدخول لإدارة الموقع أثناء الصيانة."><a className="primary-btn" href="/">العودة إلى بوابة الدخول</a></GatewayShell>}
