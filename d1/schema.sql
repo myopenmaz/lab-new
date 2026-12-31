@@ -126,6 +126,78 @@ CREATE TABLE IF NOT EXISTS student_sessions (
 );
 CREATE INDEX IF NOT EXISTS student_sessions_student_idx ON student_sessions(student_id, expires_at DESC);
 
+-- Student password-reset tokens: only SHA-256 hashes of 32-byte random
+-- tokens are stored; 30-minute expiry; single-use via used_at.
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)),2) || '-' || substr('89ab',abs(random()) % 4 + 1,1) || substr(hex(randomblob(2)),2) || '-' || hex(randomblob(6)))),
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE CHECK(length(token_hash) = 64),
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  requested_ip TEXT
+);
+CREATE INDEX IF NOT EXISTS password_reset_tokens_student_created_idx ON password_reset_tokens(student_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS password_reset_tokens_expires_idx ON password_reset_tokens(expires_at);
+
+-- Academic timetable snapshots (additive, isolated from curriculum/student data).
+-- Immutable AABU offering snapshot storage; parse_status valid/partial are servable,
+-- invalid/parse_error are retained for audit only and never served as current.
+CREATE TABLE IF NOT EXISTS timetable_snapshots (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)),2) || '-' || substr('89ab',abs(random()) % 4 + 1,1) || substr(hex(randomblob(2)),2) || '-' || hex(randomblob(6)))),
+  term_label TEXT,
+  term_kind TEXT NOT NULL DEFAULT 'unknown' CHECK(term_kind IN ('first','second','summer','unknown')),
+  retrieved_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  source_main_url TEXT NOT NULL,
+  source_results_url TEXT NOT NULL,
+  request_method TEXT NOT NULL DEFAULT 'POST',
+  request_body TEXT NOT NULL DEFAULT 'excel_flg=1&fac_no_list=0&sec_no_list=0',
+  source_sha256 TEXT,
+  raw_html_r2_key TEXT,
+  raw_html_bytes INTEGER,
+  parse_status TEXT NOT NULL CHECK(parse_status IN ('valid','partial','invalid','parse_error')),
+  valid_for_refresh BOOLEAN NOT NULL DEFAULT 0,
+  coverage TEXT CHECK(coverage IS NULL OR coverage IN ('full','partial','verified_curriculum_subset','invalid')),
+  data_row_count INTEGER NOT NULL DEFAULT 0,
+  parsed_row_count INTEGER NOT NULL DEFAULT 0,
+  quarantined_row_count INTEGER NOT NULL DEFAULT 0,
+  missing_code_row_count INTEGER NOT NULL DEFAULT 0,
+  course_count INTEGER NOT NULL DEFAULT 0,
+  section_count INTEGER NOT NULL DEFAULT 0,
+  meeting_count INTEGER NOT NULL DEFAULT 0,
+  summary_total INTEGER,
+  summary_matched BOOLEAN,
+  normalized_json JSON,
+  coverage_json JSON,
+  source_audit_json JSON,
+  issues_json JSON NOT NULL DEFAULT '[]',
+  warnings_json JSON NOT NULL DEFAULT '[]',
+  error_code TEXT,
+  error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS timetable_snapshots_term_retrieved_idx ON timetable_snapshots(term_label, retrieved_at DESC);
+CREATE INDEX IF NOT EXISTS timetable_snapshots_usable_idx ON timetable_snapshots(valid_for_refresh, parse_status, retrieved_at DESC);
+CREATE INDEX IF NOT EXISTS timetable_snapshots_sha_idx ON timetable_snapshots(source_sha256);
+
+CREATE TABLE IF NOT EXISTS timetable_refresh_runs (
+  id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)),2) || '-' || substr('89ab',abs(random()) % 4 + 1,1) || substr(hex(randomblob(2)),2) || '-' || hex(randomblob(6)))),
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  triggered_by TEXT NOT NULL,
+  trigger_source TEXT NOT NULL DEFAULT 'admin_api' CHECK(trigger_source IN ('admin_api','script','system')),
+  outcome TEXT NOT NULL DEFAULT 'running' CHECK(outcome IN ('running','success','partial','failed','unchanged')),
+  http_status_main INTEGER,
+  http_status_results INTEGER,
+  term_label TEXT,
+  source_sha256 TEXT,
+  snapshot_id TEXT REFERENCES timetable_snapshots(id) ON DELETE SET NULL,
+  error_code TEXT,
+  error_message TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS timetable_refresh_runs_started_idx ON timetable_refresh_runs(started_at DESC);
+
 CREATE TABLE IF NOT EXISTS student_activity_logs (
   id TEXT PRIMARY KEY DEFAULT (lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)),2) || '-' || substr('89ab',abs(random()) % 4 + 1,1) || substr(hex(randomblob(2)),2) || '-' || hex(randomblob(6)))),
   student_id TEXT REFERENCES students(id) ON DELETE SET NULL,
