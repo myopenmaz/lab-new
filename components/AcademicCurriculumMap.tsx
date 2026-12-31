@@ -4,6 +4,7 @@ import reference from '../data/aabu_nursing_curriculum_rules_2024_2025.json';
 import {completedCredits,courseTrack,evaluateCourse,possibleBundle,requirementCourses,trackConflict,type AcademicCourse,type Rule,type Track} from '../lib/academic-planner';
 import AcademicScheduleSuggestions from './AcademicScheduleSuggestions';
 import FocusedDependencyDiagram from './FocusedDependencyDiagram';
+import type {TimetableStatusResponse} from '../lib/timetable-store';
 import './academic-curriculum-map.css';
 
 const courses=reference.courses as AcademicCourse[];
@@ -24,8 +25,8 @@ function requirementCount(count:number){return count===1?'متطلب واحد':c
 function deliveryLabel(value:string){return ({clinical:'سريري',lab:'عملي',fieldwork:'تدريب ميداني',unspecified:'نوع التدريس غير محدد في المرجع'} as Record<string,string>)[value]||value}
 function stateLabel(state:string){return ({completed:'مكتمل',current:'قيد الدراسة',ready:'متاح',paired:'يحتاج مساقًا مرافقًا',blocked:'بانتظار المتطلبات',review:'يحتاج مراجعة'} as Record<string,string>)[state]||state}
 type Progress='completed'|'current';
-type Props={versionId:string;courseIds:Record<string,string>;initialProgress:Record<string,Progress>;initialTrack:Track;initialRevision:number};
-export default function AcademicCurriculumMap({versionId,courseIds,initialProgress,initialTrack,initialRevision}:Props){
+type Props={versionId:string;courseIds:Record<string,string>;initialProgress:Record<string,Progress>;initialTrack:Track;initialRevision:number;initialTimetable?:TimetableStatusResponse|null};
+export default function AcademicCurriculumMap({versionId,courseIds,initialProgress,initialTrack,initialRevision,initialTimetable=null}:Props){
  const [progress,setProgress]=useState(initialProgress);
  const [track,setTrack]=useState<Track>(initialTrack);
  const [revision,setRevision]=useState(initialRevision);
@@ -105,7 +106,7 @@ export default function AcademicCurriculumMap({versionId,courseIds,initialProgre
    {selectedCourse.category==='remedial_outside_plan'&&<p className="academic-map__review">المساق الاستدراكي مشروط بنتيجة امتحان المستوى، وخارج 132 ساعة. أثره على الحد الفصلي غير مؤكد.</p>}
    {courseTrack(selectedCourse.code)&&<p className="academic-map__hint">هذا المساق من مسار {courseTrack(selectedCourse.code)==='german'?'الألمانية':'الإنجليزية'} الاختياري. لا يجوز جمعه مع المسار الآخر.</p>}
   </article>}</div>
-  <AcademicScheduleSuggestions progress={progress} track={track}/>
+  <AcademicScheduleSuggestions progress={progress} track={track} initialTimetable={initialTimetable}/>
   <p className="academic-map__footer">المصدر: حزمة قواعد خطة التمريض 2024/2025. مجموع 132 ساعة معروف، لكنه لا يثبت استيفاء جميع المتطلبات؛ خدمة المجتمع إلزامية وصفر ساعات. تصنيف وحصة مجموعة اللغات 9 ساعات مستنتجان ويحتاجان تأكيدًا من الجامعة. تذكر الحزمة أن مصدرها PDF رفعه المستخدم، لكن النسخة الأصلية غير متاحة هنا للتحقق المستقل من النقل.</p>
  </section>;
 }

@@ -1,2 +1,2 @@
-'use client';import Icon from './Icon';
-export default function LogoutButton({team=false}:{team?:boolean}){async function logout(){await fetch(team?'/api/auth/logout':'/api/student-auth/logout',{method:'POST'});location.href='/';}return <button className="logout-row" onClick={logout}><Icon name="logout"/><span>تسجيل الخروج</span></button>}
+'use client';import {useState} from 'react';import Icon from './Icon';
+export default function LogoutButton({team=false}:{team?:boolean}){const [busy,setBusy]=useState(false);async function logout(){if(busy)return;setBusy(true);try{await fetch(team?'/api/auth/logout':'/api/student-auth/logout',{method:'POST'})}finally{location.href='/'}}return <button type="button" className="logout-row" onClick={logout} disabled={busy} aria-busy={busy||undefined}><Icon name="logout"/><span>{busy?'جارٍ تسجيل الخروج...':'تسجيل الخروج'}</span></button>}
