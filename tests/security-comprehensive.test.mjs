@@ -31,10 +31,10 @@ test('security-comprehensive: no hardcoded admin password hash in source', () =>
   for (const f of ['app', 'lib', 'scripts', 'next.config.mjs', 'wrangler.jsonc', 'package.json']) {
     try {
       const content = read(f === 'app' ? 'app/api/auth/login/route.ts' : f);
-      if (/PRIMARY_ADMIN_INITIAL_PASSWORD_HASH/.test(content)) hits.push(f);
+      if (/scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}/.test(content)) hits.push(f);
     } catch {}
   }
-  assert.ok(hits.length === 0 || hits.every((h) => h === 'lib/primary-admin.ts'), `hash should only be defined in primary-admin.ts, found in ${hits.join(', ')}`);
+  assert.ok(hits.length === 0, `no hardcoded scrypt hash expected anywhere, found in ${hits.join(', ')}`);
 });
 
 test('security-comprehensive: no sb_secret_ hardcoded anywhere', () => {
@@ -277,8 +277,8 @@ test('security-comprehensive: BIGMAZ constant in primary-admin.ts', () => {
   assert.ok(/PRIMARY_ADMIN_USERNAME = 'BIGMAZ'/.test(read('lib/primary-admin.ts')));
 });
 
-test('security-comprehensive: PRIMARY_ADMIN_INITIAL_PASSWORD_HASH defined', () => {
-  assert.ok(/PRIMARY_ADMIN_INITIAL_PASSWORD_HASH/.test(read('lib/primary-admin.ts')));
+test('security-comprehensive: no PRIMARY_ADMIN_INITIAL_PASSWORD_HASH fallback (D1 hash is sole authority)', () => {
+  assert.ok(!/PRIMARY_ADMIN_INITIAL_PASSWORD_HASH/.test(read('lib/primary-admin.ts')));
 });
 
 test('security-comprehensive: effectivePasswordHash function exists', () => {

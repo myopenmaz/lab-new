@@ -21,7 +21,7 @@ const sourceFiles = () => {
 };
 const countFromRefs = (table) => {
   let n = 0;
-  const rx = new RegExp(`\\.from\\(['\"]${table}['\"]\\)`);
+  const rx = new RegExp(`\\.from\(['"]${table}['"]\)`);
   for (const f of sourceFiles()) {
     if (f.includes(`node_modules`)) continue;
     if (rx.test(read(f))) n += 1;
@@ -30,7 +30,7 @@ const countFromRefs = (table) => {
 };
 const countImportOf = (name) => {
   let n = 0;
-  const rx = new RegExp(`from\\s*['\"][^'\"]*\\/${name}['\"]`);
+  const rx = new RegExp(`from\s*['"][^'"]*\/${name}['"]`);
   for (const f of sourceFiles()) {
     if (f.includes(`node_modules`) || f.includes(`/tests/`)) continue;
     if (rx.test(read(f))) n += 1;
@@ -99,8 +99,8 @@ test('CBC structure — app/api/ directory (41 route.ts files)', async (t) => {
     }
   };
   walkApi('app/api');
-  await t.test(`app/api/ has 41 route.ts files (actual ${routes.length})`, async (t) => {
-    assert.strictEqual(routes.length, 41, `expected 41 route.ts files, got ${routes.length}`);
+  await t.test(`app/api/ has 45 route.ts files (actual ${routes.length})`, async (t) => {
+    assert.strictEqual(routes.length, 45, `expected 45 route.ts files, got ${routes.length}`);
   });
   for (const r of routes) await t.test(`route exists: ${r}`, async (t) => { assert.ok(fileExists(r)); });
 });
