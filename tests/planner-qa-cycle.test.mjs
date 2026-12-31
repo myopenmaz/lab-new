@@ -7,7 +7,7 @@ import {suggestSchedules} from '../lib/schedule-suggestions.ts';
 const source=JSON.parse(readFileSync(new URL('../data/aabu_nursing_curriculum_rules_2024_2025.json',import.meta.url),'utf8'));
 const termLabel='الفصل الدراسي الاول 2026 / 2027';
 const course=(code,requirements=[])=>({code,name_ar:`مساق ${code}`,credits:3,category:'department_required',delivery:'unspecified',requirements,review_flags:[],source_page:1});
-const section=(code,number,day,start,end,extra={})=>({courseCode:code,number,credits:3,notes:'',extra:'',closure:'unknown',meetings:[{daysRaw:day,startRaw:start,endRaw:end,instructor:'',room:'قاعة اختبار',rowNumber:1}],...extra});
+const section=(code,number,day,start,end,extra={})=>({courseCode:code,number,credits:3,notes:'',extra:'',closure:'not_marked_closed',meetings:[{daysRaw:day,startRaw:start,endRaw:end,instructor:'',room:'قاعة اختبار',rowNumber:1}],...extra});
 const snapshot=rows=>({termLabel,retrievedAt:'2026-10-25T15:30:00Z',sourceUrl:'local-synthetic-fixture',validForRefresh:true,courses:Object.entries(rows).map(([code,sections])=>({code,nameAr:`مساق ${code}`,sections})),dataRowCount:1,parsedRowCount:1,unrecognizedRows:[],issues:[]});
 const preferences=(extra={})=>({completed:[],current:[],track:null,termLabel,semester:'first',desiredCredits:12,now:'2026-10-25T15:31:00Z',...extra});
 
@@ -115,4 +115,3 @@ test('avoiding long days measures time on campus from first to last class',()=>{
  assert.equal(result.options[0].choices.find(choice=>choice.courseCode==='A').sectionNumber,'compact');
  assert.equal(result.options[1].longestDayMinutes,360);
 });
-
