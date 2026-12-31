@@ -56,6 +56,7 @@ test('authentication endpoints return 503 before accessing credentials when the 
   vm.runInNewContext(code,{exports:route,console:{error(){}},require(name){
    if(name==='next/server')return {NextResponse:{json:(payload,options)=>({payload,...options})}};
    if(name.endsWith('/security-rate-limit'))return limiter;
+   if(name.endsWith('/request-security'))return {isSameOriginRequest:()=>true,ADMIN_USERNAME_PATTERN:/^[A-Za-z0-9._-]{3,40}$/};
    if(name==='node:crypto')return crypto;
    return {};
   }});

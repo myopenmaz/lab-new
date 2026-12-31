@@ -103,7 +103,7 @@ test('auth-comprehensive: notifyCourseFollowers in lib/notifications.ts', () => 
 
 test('auth-comprehensive: team session validation flow via currentAdmin', () => {
   const auth = read('lib/auth.ts');
-  assert.ok(/cookies\([^)]*\)\)?\.get\('cbc_admin_token'\)/.test(auth));
+  assert.ok(/\.get\(ADMIN_COOKIE\)/.test(auth)&&/ADMIN_COOKIE='cbc_admin_token'/.test(auth));
   assert.ok(/sessionTokenHash\(token\)/.test(auth));
 });
 
@@ -213,7 +213,7 @@ for (const file of LIB_FILES) {
 for (const [file, exports] of Object.entries(LIB_EXPORTS)) {
   for (const exp of exports) {
     test(`auth-comprehensive: ${file} exports ${exp}`, () => {
-      assert.ok(new RegExp(`export (async )?function ${exp}|export const ${exp}|export .*\\b${exp}\\b`).test(read(file)), `${file} must export ${exp}`);
+      assert.ok(new RegExp(`export (async )?function ${exp}|export const ${exp}|export .*\b${exp}\b`).test(read(file)), `${file} must export ${exp}`);
     });
   }
 }

@@ -27,17 +27,19 @@ test('d1: dbAdmin binds to the Cloudflare D1 DB binding', () => {
   assert.match(db, /\.bind\(/);
 });
 
-test('d1: schema defines all 29 tables', () => {
+test('d1: schema defines all 32 tables', () => {
   const tables = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+)/g)].map((m) => m[1]);
-  assert.equal(tables.length, 29, `expected 29 tables, got ${tables.length}`);
+  assert.equal(tables.length, 32, `expected 32 tables, got ${tables.length}`);
   for (const table of [
     'admin_users', 'admin_sessions', 'courses', 'course_topics', 'resources', 'videos',
-    'student_auth_users', 'students', 'student_sessions', 'student_activity_logs',
-    'resource_ratings', 'resource_comments', 'student_favorites', 'student_course_follows',
-    'student_notifications', 'activity_logs', 'app_settings', 'training_courses',
-    'member_presence', 'student_presence', 'security_rate_limits', 'curriculum_versions',
-    'curriculum_courses', 'course_relationships', 'student_curriculum_enrollments',
-    'student_course_state', 'search_events', 'resource_reports', 'resource_upload_sessions',
+    'student_auth_users', 'students', 'student_sessions', 'password_reset_tokens',
+    'student_activity_logs', 'resource_ratings', 'resource_comments', 'student_favorites',
+    'student_course_follows', 'student_notifications', 'activity_logs', 'app_settings',
+    'training_courses', 'member_presence', 'student_presence', 'security_rate_limits',
+    'curriculum_versions', 'curriculum_courses', 'course_relationships',
+    'student_curriculum_enrollments', 'student_course_state', 'search_events',
+    'resource_reports', 'resource_upload_sessions', 'timetable_snapshots',
+    'timetable_refresh_runs',
   ]) {
     assert.match(schema, new RegExp(`CREATE TABLE IF NOT EXISTS ${table}`), `${table} exists`);
   }
