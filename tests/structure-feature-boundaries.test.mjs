@@ -46,16 +46,16 @@ function sourceFiles(dirs = ['.'], exts = ['.ts', '.tsx', '.mjs', '.cts']) {
   return out;
 }
 
-test('lib/ contains 36 files', async () => {
-  assert.equal(countFiles('lib'), 36);
+test('lib/ contains 41 files', async () => {
+  assert.equal(countFiles('lib'), 41);
 });
 
-test('components/ contains 42 .tsx files', async () => {
-  assert.equal(countFiles('components', '.tsx'), 42);
+test('components/ contains 46 .tsx files', async () => {
+  assert.equal(countFiles('components', '.tsx'), 46);
 });
 
-test('app/api/ contains 41 route.ts API routes', async () => {
-  assert.equal(countFiles('app/api', 'route.ts'), 41);
+test('app/api/ contains 45 route.ts API routes', async () => {
+  assert.equal(countFiles('app/api', 'route.ts'), 45);
 });
 
 test('app/api/admin/resources/route.ts is MISSING (gap: 41 actual vs 42 claimed)', async () => {
