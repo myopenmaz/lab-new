@@ -1,6 +1,6 @@
 /** Conservative, local-only suggestions from a validated public timetable snapshot. */
-import {ruleMet,trackConflict,validateTerm,type AcademicCourse,type Track} from './academic-planner.ts';
-import type {GazetteMeeting,GazetteParseResult,GazetteSection} from './gazette-parser.ts';
+import {DEGREE_CATEGORY_CAPS,ruleMet,trackConflict,validateTerm,type AcademicCourse,type Track} from './academic-planner.ts';
+import {semesterFromTermLabel,type GazetteMeeting,type GazetteParseResult,type GazetteSection} from './gazette-parser.ts';
 
 export type Day=0|1|2|3|4|5;
 export type Slot={day:Day;start:number;end:number;instructor:string;room:string;mode?:'online'|'location_listed'|'unknown'};
@@ -15,7 +15,22 @@ export type SchedulePreferences={
 };
 export type SuggestionResult={status:'ok'|'no_valid_schedule'|'no_verified_schedule_found'|'source_unusable';options:ScheduleOption[];reasons:string[];searchedNodes:number;truncated:boolean;sourceRetrievedAt:string};
 const DAY_NAMES:Record<string,Day>={سبت:0,حد:1,ثن:2,ثل:3,ربع:4,خمس:5};
-const CATEGORY_CAPS:Record<string,number>={university_elective_inferred:9,department_elective:3};
+/**
+ * Weekend/non-instructional day exclusion for the nursing planner. Day index 0
+ * is السبت (Saturday). The verified nursing sections run Sunday–Thursday and the
+ * LAB conservatively treats Saturday meetings as non-schedulable: a section that
+ * contains any Saturday meeting is rejected as a whole rather than silently
+ * dropping that meeting. This is a deliberate LAB scheduling policy (enforced by
+ * tests), not a parser limitation — the wider university source does contain
+ * Saturday rows for other faculties, and the policy should be revisited if
+ * verified Saturday nursing sections are published. Friday has no Day index.
+ */
+const EXCLUDED_WEEKEND_DAYS:ReadonlySet<Day>=new Set([0]);
+/**
+ * Per-category degree credit ceilings. Shared with the planner's completed
+ * credit summary via DEGREE_CATEGORY_CAPS so scheduler and degree audit agree.
+ */
+const CATEGORY_CAPS:Record<string,number>=DEGREE_CATEGORY_CAPS;
 const overlap=(a:{start:number;end:number},b:{start:number;end:number})=>a.start<b.end&&b.start<a.end;
 
 /** Unknown abbreviations and dubious midnight rows are withheld for source review. */
@@ -35,11 +50,14 @@ export function parseMeetingSlots(meeting:GazetteMeeting):Slot[]|null{
 }
 
 function sectionChoice(course:AcademicCourse,section:GazetteSection):ScheduleChoice|null{
- if(section.courseCode!==course.code||section.closure==='closed'||section.credits!==course.credits||!section.meetings.length)return null;
+ // Only sections explicitly observed as open/not-closed are schedulable. Both
+ // 'closed' and 'unknown' (status column commented out and no closure note) are
+ // non-schedulable: an unverified seat status must never be treated as open.
+ if(section.courseCode!==course.code||section.closure!=='not_marked_closed'||section.credits!==course.credits||!section.meetings.length)return null;
  const slots:Slot[]=[];
  for(const meeting of section.meetings){
   const parsed=parseMeetingSlots(meeting);
-  if(!parsed||parsed.some(slot=>slot.day===0))return null;
+  if(!parsed||parsed.some(slot=>EXCLUDED_WEEKEND_DAYS.has(slot.day)))return null;
   for(const slot of parsed){
    if(slots.some(existing=>existing.day===slot.day&&overlap(existing,slot)))return null;
    const mode=/عن\s*بعد/.test(section.notes)||/online/i.test(slot.room)?'online':slot.room.trim()?'location_listed':'unknown';
@@ -86,7 +104,7 @@ export function suggestSchedules(courses:AcademicCourse[],snapshot:GazetteParseR
  const now=Date.parse(preferences.now||new Date().toISOString()),retrieved=Date.parse(snapshot.retrievedAt);
  if(!snapshot.validForRefresh||!snapshot.courses.length){reasons.push('timetable_snapshot_invalid');return empty('source_unusable')}
  if(snapshot.termLabel!==preferences.termLabel){reasons.push('academic_term_mismatch');return empty('source_unusable')}
- const sourceSemester=/الصيف/.test(snapshot.termLabel)?'summer':/الثاني/.test(snapshot.termLabel)?'second':/الأول|الاول/.test(snapshot.termLabel)?'first':null;
+ const sourceSemester=semesterFromTermLabel(snapshot.termLabel);
  if(sourceSemester!==preferences.semester){reasons.push('semester_type_mismatch');return empty('source_unusable')}
  if(!Number.isFinite(now)||!Number.isFinite(retrieved)||retrieved>now+5*60*1000||now-retrieved>7*24*60*60*1000){reasons.push('timetable_snapshot_stale');return empty('source_unusable')}
  const limits=preferences.semester==='summer'?{min:4,max:10}:{min:12,max:18};
