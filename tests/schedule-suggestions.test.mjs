@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {parseMeetingSlots,suggestSchedules} from '../lib/schedule-suggestions.ts';
 const course=(code,credits,requirements=[],category='department_required')=>({code,name_ar:`مساق ${code}`,credits,requirements,category,delivery:'unspecified',review_flags:[],source_page:1});
 const courses=[course('A',3),course('B',3),course('C',3,[{type:'passed',course:'A'}]),course('D',3,[{type:'concurrent',course:'E'}]),course('E',3),course('F',3),course('5001190',3,[],'university_elective_inferred'),course('5001193',3,[],'university_elective_inferred')];
-const section=(code,number,credits,day,start='8.30 AM',end='9.30 AM',closure='unknown')=>({courseCode:code,number,credits,notes:'',extra:'',closure,meetings:[{daysRaw:day,startRaw:start,endRaw:end,instructor:'',room:'',rowNumber:1}]});
+// Synthetic sections represent *open* sections; unknown closure is tested explicitly below.
+const section=(code,number,credits,day,start='8.30 AM',end='9.30 AM',closure='not_marked_closed')=>({courseCode:code,number,credits,notes:'',extra:'',closure,meetings:[{daysRaw:day,startRaw:start,endRaw:end,instructor:'',room:'',rowNumber:1}]});
 const fixture=(sections,overrides={})=>({termLabel:'الفصل الدراسي الاول 2026 / 2027',retrievedAt:'2026-10-23T15:04:00Z',sourceUrl:'https://web2.aabu.edu.jo/nara/reg/MatProgram/mat_program_hash.jsp',courses:Object.entries(sections).map(([code,rows])=>({code,nameAr:`مساق ${code}`,sections:rows})),dataRowCount:1,parsedRowCount:1,unrecognizedRows:[],issues:[],validForRefresh:true,...overrides});
 const prefs=(overrides={})=>({completed:[],current:[],track:null,termLabel:'الفصل الدراسي الاول 2026 / 2027',semester:'first',desiredCredits:12,now:'2026-10-23T16:00:00Z',...overrides});
 const distinct=fixture({A:[section('A','1',3,'حد')],B:[section('B','1',3,'ثن')],C:[section('C','1',3,'ثل')],D:[section('D','1',3,'ربع')],E:[section('E','1',3,'خمس')],F:[section('F','1',3,'سبت')]});
@@ -165,3 +166,31 @@ test('selected courses appear in every alternative and unavailable selections fa
  assert.deepEqual(completed.reasons,['selected_courses_unavailable']);
 });
 
+test('unknown closure is non-schedulable while explicitly open sections remain eligible',()=>{
+ const plain=['A','B','C','D'].map(code=>course(code,3));
+ const unknown=fixture({A:[section('A','1',3,'حد','8.00 AM','9.00 AM','unknown')],B:[section('B','1',3,'ثن')],C:[section('C','1',3,'ثل')],D:[section('D','1',3,'ربع')]});
+ const blocked=suggestSchedules(plain,unknown,prefs());
+ assert.equal(blocked.status,'no_valid_schedule');
+ assert.ok(blocked.options.every(option=>!option.choices.some(choice=>choice.courseCode==='A')));
+ const open=fixture({A:[section('A','1',3,'حد')],B:[section('B','1',3,'ثن')],C:[section('C','1',3,'ثل')],D:[section('D','1',3,'ربع')]});
+ assert.equal(suggestSchedules(plain,open,prefs()).status,'ok');
+});
+
+test('scheduler staleness uses the real clock when no fixed now is supplied',()=>{
+ const plain=['A','B','C','D'].map(code=>course(code,3));
+ const old=fixture({A:[section('A','1',3,'حد')]},{retrievedAt:new Date(Date.now()-10*24*60*60*1000).toISOString()});
+ const result=suggestSchedules(plain,old,prefs({now:undefined}));
+ assert.equal(result.status,'source_unusable');
+ assert.deepEqual(result.reasons,['timetable_snapshot_stale']);
+ const fresh=fixture({A:[section('A','1',3,'حد')],B:[section('B','1',3,'ثن')],C:[section('C','1',3,'ثل')],D:[section('D','1',3,'ربع')]},{retrievedAt:new Date(Date.now()-60*60*1000).toISOString()});
+ assert.equal(suggestSchedules(plain,fresh,prefs({now:undefined})).status,'ok');
+});
+
+test('shared degree category caps block over-cap elective scheduling',()=>{
+ const rows=[course('A',3,[],'department_required'),course('B',3,[],'department_required'),course('C',3,[],'department_required'),course('D',3,[],'department_required'),course('E1',3,[],'department_elective'),course('E2',3,[],'department_elective')];
+ const data=fixture({A:[section('A','1',3,'حد')],B:[section('B','1',3,'ثن')],C:[section('C','1',3,'ثل')],D:[section('D','1',3,'ربع')],E2:[section('E2','1',3,'خمس')]});
+ const result=suggestSchedules(rows,data,prefs({completed:['E1']}));
+ assert.equal(result.status,'ok');
+ assert.ok(result.options.length>0);
+ assert.ok(result.options.every(option=>!option.choices.some(choice=>choice.courseCode==='E2')),'E2 must be excluded once the 3-credit elective cap is met by E1');
+});

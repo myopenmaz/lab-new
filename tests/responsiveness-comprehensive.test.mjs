@@ -109,7 +109,9 @@ test('Responsiveness — viewport / image responsiveness', async (t) => {
   await t.test('html/body present for viewport scaling', async (t) => { assert.ok(/<html|<body/.test(layout)); });
   const page = read('app/page.tsx');
   await t.test('landing page references Image component (responsive images)', async (t) => {
-    assert.ok(/next\/image|Image/.test(page));
+    // app/page.tsx delegates its gateway layout to GatewayShell, which renders the logo via next/image.
+    const shell = read('components/GatewayShell.tsx');
+    assert.ok(/next\/image|Image/.test(page) || /next\/image|Image/.test(shell));
   });
 });
 
