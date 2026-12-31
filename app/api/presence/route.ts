@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {currentAdmin} from '../../../lib/auth';
+import {currentAdmin,passwordChangeRequired} from '../../../lib/auth';
 import {currentStudent} from '../../../lib/student-auth';
 import {dbAdmin} from '../../../lib/db';
 import {consumeRateLimit} from '../../../lib/security-rate-limit';
@@ -11,6 +11,9 @@ export async function POST(){
   const sb=dbAdmin();
 
   const admin=await currentAdmin();
+  if(admin?.admin_users&&passwordChangeRequired(admin)){
+    return NextResponse.json({error:'Password change required',code:'PASSWORD_CHANGE_REQUIRED'},{status:403,headers:{'Cache-Control':'no-store'}});
+  }
   if(admin?.admin_users){
     const memberId=String(admin.admin_users.id);
     const memberLimit=await consumeRateLimit('presence-member',[memberId],30,5*60);

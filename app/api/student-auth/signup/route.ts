@@ -14,10 +14,15 @@ export async function POST(req:Request){
   if(email.length>254||!emailPattern.test(email))return NextResponse.json({error:'اكتب بريدًا إلكترونيًا صحيحًا.'},{status:400});
   if(password.length<8||password.length>128)return NextResponse.json({error:'كلمة المرور يجب أن تكون بين 8 و128 حرفًا.'},{status:400});
   const ip=clientIp(req);
-  const [ipLimit,emailLimit]=await Promise.all([
-    consumeRateLimit('student-signup-ip',[ip],10,60*60,true),
-    consumeRateLimit('student-signup-email',[ip,email],4,60*60,true)
-  ]);
+  let ipLimit:any,emailLimit:any;
+  try{
+    [ipLimit,emailLimit]=await Promise.all([
+      consumeRateLimit('student-signup-ip',[ip],10,60*60,true),
+      consumeRateLimit('student-signup-email',[ip,email],4,60*60,true)
+    ]);
+  }catch{
+    return NextResponse.json({error:'الخدمة غير متاحة مؤقتًا. حاول لاحقًا.'},{status:503,headers:{'Cache-Control':'no-store'}});
+  }
   if(ipLimit.unavailable||emailLimit.unavailable)return NextResponse.json({error:'الخدمة غير متاحة مؤقتًا. حاول لاحقًا.'},{status:503,headers:{'Cache-Control':'no-store'}});
   if(!ipLimit.allowed||!emailLimit.allowed){
     const retryAfter=Math.max(ipLimit.retryAfter,emailLimit.retryAfter,60);

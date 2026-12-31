@@ -14,10 +14,15 @@ export async function POST(req:Request){
     return NextResponse.json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة.'},{status:401,headers:{'Cache-Control':'no-store'}});
   }
   const ip=clientIp(req);
-  const [ipLimit,credentialLimit]=await Promise.all([
-    consumeRateLimit('student-login-ip',[ip],30,15*60,true),
-    consumeRateLimit('student-login-credential',[ip,email],8,15*60,true)
-  ]);
+  let ipLimit:any,credentialLimit:any;
+  try{
+    [ipLimit,credentialLimit]=await Promise.all([
+      consumeRateLimit('student-login-ip',[ip],30,15*60,true),
+      consumeRateLimit('student-login-credential',[ip,email],8,15*60,true)
+    ]);
+  }catch{
+    return NextResponse.json({error:'الخدمة غير متاحة مؤقتًا. حاول لاحقًا.'},{status:503,headers:{'Cache-Control':'no-store'}});
+  }
   if(ipLimit.unavailable||credentialLimit.unavailable)return NextResponse.json({error:'الخدمة غير متاحة مؤقتًا. حاول لاحقًا.'},{status:503,headers:{'Cache-Control':'no-store'}});
   if(!ipLimit.allowed||!credentialLimit.allowed){
     const retryAfter=Math.max(ipLimit.retryAfter,credentialLimit.retryAfter,60);
