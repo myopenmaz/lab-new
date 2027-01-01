@@ -21,7 +21,7 @@ const sourceFiles = () => {
 };
 const countFromRefs = (table) => {
   let n = 0;
-  const rx = new RegExp(`\\.from\(['"]${table}['"]\)`);
+  const rx = new RegExp(`\\.from\\(['\"]${table}['\"]\\)`);
   for (const f of sourceFiles()) {
     if (f.includes(`node_modules`)) continue;
     if (rx.test(read(f))) n += 1;
@@ -30,7 +30,7 @@ const countFromRefs = (table) => {
 };
 const countImportOf = (name) => {
   let n = 0;
-  const rx = new RegExp(`from\s*['"][^'"]*\/${name}['"]`);
+  const rx = new RegExp(`from\\s*['\"][^'\"]*\\/${name}['\"]`);
   for (const f of sourceFiles()) {
     if (f.includes(`node_modules`) || f.includes(`/tests/`)) continue;
     if (rx.test(read(f))) n += 1;

@@ -39,15 +39,7 @@ function generateTemporaryPassword(length=18){
 }
 
 function credentialsMessage(displayName:string,username:string,password:string,memberCode?:string){
-  return `مرحبًا ${displayName} 💙
-أهلًا بك في فريق Code Blue Crew. تم إنشاء حسابك على Code Blue Library.
-
-Member ID: ${memberCode||'-'}
-Username: ${username}
-Password: ${password}
-
-عند تسجيل الدخول لأول مرة سيطلب منك الموقع إنشاء كلمة مرور جديدة خاصة بك.
-احتفظ ببيانات الدخول ولا تشاركها مع أي شخص.`;
+  return `مرحبًا ${displayName} 💙\nأهلًا بك في فريق Code Blue Crew. تم إنشاء حسابك على Code Blue Library.\n\nMember ID: ${memberCode||'-'}\nUsername: ${username}\nPassword: ${password}\n\nعند تسجيل الدخول لأول مرة سيطلب منك الموقع إنشاء كلمة مرور جديدة خاصة بك.\nاحتفظ ببيانات الدخول ولا تشاركها مع أي شخص.`;
 }
 
 export async function POST(req:Request){
@@ -156,15 +148,15 @@ export async function DELETE(req:Request){
  const id=String(body.id||'');if(!id)return NextResponse.json({error:'User id is required'},{status:400});
  const sb=dbAdmin();
  const {data:target}=await sb.from('admin_users').select('id,role').eq('id',id).maybeSingle();
- if(!target)return NextResponse.json({error:'User not found'},{status:404});
- if(target.role==='primary_admin')return NextResponse.json({error:'Primary Administrator is protected'},{status:403});
- if(PRIVILEGED_ROLES.includes(String(target.role))&&admin.admin_users.role!=='primary_admin')return NextResponse.json({error:'Primary Administrator only'},{status:403});
+ if(!target) return NextResponse.json({error:'User not found'},{status:404});
+ if(target.role==='primary_admin') return NextResponse.json({error:'Primary Administrator is protected'},{status:403});
+ if(PRIVILEGED_ROLES.includes(String(target.role))&&admin.admin_users.role!=='primary_admin') return NextResponse.json({error:'Primary Administrator only'},{status:403});
  // Drop active sessions before deleting the Team account. A failed delete keeps
  // the account, but those sessions stay revoked.
  const {error:sessionError}=await sb.from('admin_sessions').delete().eq('user_id',id);
  if(sessionError){console.error('CBC team user session revoke failed',{id,code:sessionError.code});return NextResponse.json({error:'تعذر إلغاء جلسات العضو'},{status:500})}
  const {data:deleted,error}=await sb.from('admin_users').delete().eq('id',id).select('id').maybeSingle();
  if(error){console.error('CBC team user delete failed',{id,code:error.code,message:error.message});return NextResponse.json({error:'تعذر حذف العضو؛ قد تكون لديه سجلات مرتبطة'},{status:409})}
- if(!deleted)return NextResponse.json({error:'User not found'},{status:404});
+ if(!deleted) return NextResponse.json({error:'User not found'},{status:404});
  return NextResponse.json({ok:true,deleted:true});
 }

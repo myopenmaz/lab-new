@@ -194,3 +194,4 @@ test('shared degree category caps block over-cap elective scheduling',()=>{
  assert.ok(result.options.length>0);
  assert.ok(result.options.every(option=>!option.choices.some(choice=>choice.courseCode==='E2')),'E2 must be excluded once the 3-credit elective cap is met by E1');
 });
+

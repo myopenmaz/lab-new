@@ -213,7 +213,7 @@ for (const file of LIB_FILES) {
 for (const [file, exports] of Object.entries(LIB_EXPORTS)) {
   for (const exp of exports) {
     test(`auth-comprehensive: ${file} exports ${exp}`, () => {
-      assert.ok(new RegExp(`export (async )?function ${exp}|export const ${exp}|export .*\b${exp}\b`).test(read(file)), `${file} must export ${exp}`);
+      assert.ok(new RegExp(`export (async )?function ${exp}|export const ${exp}|export .*\\b${exp}\\b`).test(read(file)), `${file} must export ${exp}`);
     });
   }
 }

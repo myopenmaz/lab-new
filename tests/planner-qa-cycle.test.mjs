@@ -82,7 +82,6 @@ test('missing offerings, unmet prerequisites, Saturday-only sections and excessi
 test('a section whose course code contradicts its offering cannot be relabeled as that course',()=>{
  const rows=['A','B','C','D'].map(code=>course(code));
  const data=snapshot({A:[section('OTHER','1','حد','8.00 AM','9.00 AM')],B:[section('B','1','ثن','8.00 AM','9.00 AM')],C:[section('C','1','ثل','8.00 AM','9.00 AM')],D:[section('D','1','ربع','8.00 AM','9.00 AM')]});
- const result=suggestSchedules(rows,data,preferences());
  assert.equal(result.status,'no_valid_schedule');
  assert.equal(result.options.length,0);
 });
@@ -115,3 +114,4 @@ test('avoiding long days measures time on campus from first to last class',()=>{
  assert.equal(result.options[0].choices.find(choice=>choice.courseCode==='A').sectionNumber,'compact');
  assert.equal(result.options[1].longestDayMinutes,360);
 });
+
